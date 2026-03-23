@@ -1,0 +1,25 @@
+import { Module } from '@nestjs/common';
+import { MongooseModule } from '@nestjs/mongoose';
+import { EmployeeService } from './employee.service';
+import { EmployeeController } from './employee.controller';
+import { Employee, EmployeeSchema } from './schemas/employee.schema';
+import { Employer, EmployerSchema } from './schemas/employer.schema';
+import { EmployeeOtp, EmployeeOtpSchema } from './schemas/employee-otp.schema';
+import { Shop, ShopSchema } from './schemas/shop.schema';
+import { AuthModule } from 'src/authentication/auth/auth.module';
+
+@Module({
+  imports: [
+    MongooseModule.forFeature([
+      { name: Employee.name, schema: EmployeeSchema },
+      { name: Employer.name, schema: EmployerSchema },
+      { name: EmployeeOtp.name, schema: EmployeeOtpSchema },
+      { name: Shop.name, schema: ShopSchema },
+    ]),
+    AuthModule,
+  ],
+  providers: [EmployeeService],
+  controllers: [EmployeeController],
+  exports: [EmployeeService],
+})
+export class EmployeeModule {}

@@ -1,0 +1,67 @@
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { v4 as uuidv4 } from 'uuid';
+import { Log } from './schemas/log.schema';
+import { CreateLogDto, LogFilterDto } from './dto/log.dto';
+
+@Injectable()
+export class LogService {
+  constructor(@InjectModel(Log.name) private logModel: Model<Log>) {}
+
+  async createLog(createLogDto: CreateLogDto) {
+    const logData = {
+      id: uuidv4(),
+      ...createLogDto,
+    };
+
+    const newLog = new this.logModel(logData);
+    const log = await newLog.save();
+
+    return {
+      message: 'Log created successfully',
+      data: log,
+    };
+  }
+
+  async getLogs(filterDto: LogFilterDto) {
+    const { shopId, type, performerName, startDate, endDate } = filterDto;
+    const filter: any = {};
+
+    // Add filters conditionally
+    if (shopId) {
+      filter.shopId = shopId;
+    }
+
+    if (type) {
+      filter.type = type;
+    }
+
+    if (performerName) {
+      filter.performerName = { $regex: performerName, $options: 'i' };
+    }
+
+    // Date range filtering
+    if (startDate || endDate) {
+      filter.createdAt = {};
+
+      if (startDate) {
+        filter.createdAt.$gte = new Date(startDate);
+      }
+
+      if (endDate) {
+        const endOfDay = new Date(endDate);
+        endOfDay.setHours(23, 59, 59, 999);
+        filter.createdAt.$lte = endOfDay;
+      }
+    }
+
+    // Fetch logs with filters, sorted by createdAt descending
+    const logs = await this.logModel.find(filter).sort({ createdAt: -1 });
+
+    return {
+      message: 'Logs fetched successfully',
+      data: logs,
+    };
+  }
+}

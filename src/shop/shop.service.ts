@@ -1,0 +1,74 @@
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { v4 as uuidv4 } from 'uuid';
+import { Shop } from './schemas/shop.schema';
+import { CreateShopDto, UpdateShopDto } from './dto/shop.dto';
+
+@Injectable()
+export class ShopService {
+  constructor(@InjectModel(Shop.name) private shopModel: Model<Shop>) {}
+
+  async createShop(createShopDto: CreateShopDto, employerId: string) {
+    const newShop = new this.shopModel({
+      id: uuidv4(),
+      name: createShopDto.name,
+      location: createShopDto.location,
+      employerId,
+    });
+
+    const shop = await newShop.save();
+
+    // Return shop data without createdAt
+    const { createdAt, ...shopInfo } = shop.toObject();
+
+    return {
+      message: 'Shop created successfully',
+      data: shopInfo,
+    };
+  }
+
+  async getShops(employerId: string) {
+    const shops = await this.shopModel
+      .find({ employerId })
+      .select('-createdAt')
+      .lean();
+
+    return {
+      message: 'Shops fetched successfully',
+      data: shops,
+    };
+  }
+
+  async getShop(id: string) {
+    const shop = await this.shopModel.findOne({ id });
+
+    if (!shop) {
+      throw new NotFoundException('Shop not found');
+    }
+
+    return {
+      message: 'Shop fetched successfully',
+      data: shop,
+    };
+  }
+
+  async updateShop(id: string, updateShopDto: UpdateShopDto) {
+    const shop = await this.shopModel.findOneAndUpdate({ id }, updateShopDto, {
+      new: true,
+    });
+
+    if (!shop) {
+      throw new NotFoundException('Shop not found');
+    }
+
+    return {
+      message: 'Shop updated successfully',
+      data: shop,
+    };
+  }
+}
