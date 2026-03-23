@@ -37,9 +37,15 @@ export class EmployerService {
     // Find employer with pin (pin is select: false by default)
     const userData = await this.employerModel
       .findOne({ mobile })
-      .select('+pin');
+      .select('+pin')
+      .lean();
 
     if (!userData) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    // Ensure pin exists before comparing
+    if (!userData.pin) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
@@ -50,7 +56,7 @@ export class EmployerService {
     }
 
     // Prepare user info without pin
-    const { pin: _, ...userInfo } = userData.toObject();
+    const { pin: _, ...userInfo } = userData;
 
     // Generate tokens
     const accessToken = this.authService.signAccessToken(userInfo);

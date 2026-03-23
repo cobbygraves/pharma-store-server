@@ -16,12 +16,25 @@ import {
   DashboardTransactionDto,
 } from './dto/transaction.dto';
 
-@Controller('transactions')
+@Controller('transaction')
 export class TransactionController {
   constructor(
     private readonly transactionService: TransactionService,
     private readonly authService: AuthService,
   ) {}
+
+  @Post('overview')
+  @HttpCode(200)
+  async getDashboardTransactions(
+    @Body() dashboardDto: DashboardTransactionDto,
+  ) {
+    const result =
+      await this.transactionService.getDashboardTransactions(dashboardDto);
+    return {
+      message: 'Dashboard transactions fetched successfully',
+      data: result,
+    };
+  }
 
   @Post()
   @HttpCode(201)
@@ -68,19 +81,6 @@ export class TransactionController {
     return {
       message: 'Transaction fetched successfully',
       data: transactions,
-    };
-  }
-
-  @Post('overview')
-  @HttpCode(200)
-  async getDashboardTransactions(
-    @Body() dashboardDto: DashboardTransactionDto,
-  ) {
-    const result =
-      await this.transactionService.getDashboardTransactions(dashboardDto);
-    return {
-      message: 'Dashboard transactions fetched successfully',
-      data: result,
     };
   }
 

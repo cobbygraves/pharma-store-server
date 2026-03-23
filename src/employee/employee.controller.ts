@@ -8,7 +8,6 @@ import {
   HttpCode,
   HttpStatus,
   BadRequestException,
-  Put,
 } from '@nestjs/common';
 import type { Response, Request } from 'express';
 import { ConfigService } from '@nestjs/config';
@@ -73,6 +72,20 @@ export class EmployeeController {
     return this.employeeService.verifyEmployee(verifyOtpDto);
   }
 
+  @Post('toggle-status')
+  @HttpCode(HttpStatus.OK)
+  async toggleActivation(@Body() toggleDto: ToggleActivationDto) {
+    return this.employeeService.toggleActivation(toggleDto);
+  }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.OK)
+  async logout(@Res() res: Response) {
+    res.clearCookie('accessToken', { path: '/' });
+    res.clearCookie('refreshToken', { path: '/' });
+    return res.json({ message: 'User logged out successfully' });
+  }
+
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   async refresh(@Req() req: Request, @Res() res: Response) {
@@ -95,20 +108,6 @@ export class EmployeeController {
     });
 
     return res.json(result);
-  }
-
-  @Put('toggle-activation')
-  @HttpCode(HttpStatus.OK)
-  async toggleActivation(@Body() toggleDto: ToggleActivationDto) {
-    return this.employeeService.toggleActivation(toggleDto);
-  }
-
-  @Post('logout')
-  @HttpCode(HttpStatus.OK)
-  async logout(@Res() res: Response) {
-    res.clearCookie('accessToken', { path: '/' });
-    res.clearCookie('refreshToken', { path: '/' });
-    return res.json({ message: 'User logged out successfully' });
   }
 
   private isProduction(): boolean {
