@@ -24,6 +24,7 @@ let JwtStrategy = class JwtStrategy extends (0, passport_1.PassportStrategy)(pas
         super({
             jwtFromRequest: passport_jwt_1.ExtractJwt.fromExtractors([
                 (request) => request.cookies.accessToken,
+                (request) => request.cookies.refreshToken,
             ]),
             ignoreExpiration: false,
             secretOrKey: secret,
