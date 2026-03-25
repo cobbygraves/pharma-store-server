@@ -38,7 +38,15 @@ async function bootstrap() {
     process.exit(1);
   });
 
+  // Graceful shutdown
+  process.on('SIGTERM', async () => {
+    logger.log('SIGTERM received, closing gracefully...');
+    await app.close();
+    process.exit(0);
+  });
+
   const port = configService.get<number>('PORT') ?? 3000;
   await app.listen(port);
+  logger.log(`App running on port ${port}`);
 }
 bootstrap();

@@ -64,7 +64,13 @@ async function bootstrap() {
         util_1.logger.error('Unhandled Rejection at:', promise, 'reason:', reason);
         process.exit(1);
     });
+    process.on('SIGTERM', async () => {
+        util_1.logger.log('SIGTERM received, closing gracefully...');
+        await app.close();
+        process.exit(0);
+    });
     const port = configService.get('PORT') ?? 3000;
     await app.listen(port);
+    util_1.logger.log(`App running on port ${port}`);
 }
 bootstrap();
