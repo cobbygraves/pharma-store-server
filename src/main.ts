@@ -24,8 +24,8 @@ async function bootstrap() {
   app.use(cookieParser());
 
   // JSON and URL-encoded payload limits
-  app.use(express.json({ limit: '50mb' }));
-  app.use(express.urlencoded({ limit: '200mb', extended: true }));
+  app.use(express.json({ limit: '10mb' }));
+  app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
   // Process-level error handling
   process.on('uncaughtException', (err) => {
