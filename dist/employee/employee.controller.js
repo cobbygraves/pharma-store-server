@@ -27,6 +27,19 @@ let EmployeeController = class EmployeeController {
     }
     async login(loginDto, res) {
         const result = await this.employeeService.login(loginDto);
+        return res.json({
+            message: result.message,
+        });
+    }
+    async register(registerDto, req) {
+        const cookies = req.cookies;
+        if (!cookies?.accessToken) {
+            throw new common_1.BadRequestException('Unauthorized');
+        }
+        return this.employeeService.register(registerDto, cookies.accessToken);
+    }
+    async verifyEmployee(verifyOtpDto, res) {
+        const result = await this.employeeService.verifyEmployee(verifyOtpDto);
         res.cookie('accessToken', result.accessToken, {
             httpOnly: true,
             secure: this.isProduction(),
@@ -42,19 +55,8 @@ let EmployeeController = class EmployeeController {
             path: '/',
         });
         return res.json({
-            user: result.user,
-            message: result.message,
+            data: result.user,
         });
-    }
-    async register(registerDto, req) {
-        const cookies = req.cookies;
-        if (!cookies?.accessToken) {
-            throw new common_1.BadRequestException('Unauthorized');
-        }
-        return this.employeeService.register(registerDto, cookies.accessToken);
-    }
-    async verifyEmployee(verifyOtpDto) {
-        return this.employeeService.verifyEmployee(verifyOtpDto);
     }
     async toggleActivation(toggleDto) {
         return this.employeeService.toggleActivation(toggleDto);
@@ -106,8 +108,9 @@ __decorate([
     (0, common_1.Post)('verify'),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Res)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [employee_dto_1.VerifyOtpDto]),
+    __metadata("design:paramtypes", [employee_dto_1.VerifyOtpDto, Object]),
     __metadata("design:returntype", Promise)
 ], EmployeeController.prototype, "verifyEmployee", null);
 __decorate([

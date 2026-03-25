@@ -32,25 +32,7 @@ export class EmployeeController {
   async login(@Body() loginDto: LoginDto, @Res() res: Response) {
     const result = await this.employeeService.login(loginDto);
 
-    // Set cookies with security best practices
-    res.cookie('accessToken', result.accessToken, {
-      httpOnly: true,
-      secure: this.isProduction(),
-      sameSite: 'strict',
-      maxAge: 24 * 60 * 60 * 1000, // 1 day
-      path: '/',
-    });
-
-    res.cookie('refreshToken', result.refreshToken, {
-      httpOnly: true,
-      secure: this.isProduction(),
-      sameSite: 'strict',
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-      path: '/',
-    });
-
     return res.json({
-      user: result.user,
       message: result.message,
     });
   }
@@ -68,8 +50,31 @@ export class EmployeeController {
 
   @Post('verify')
   @HttpCode(HttpStatus.OK)
-  async verifyEmployee(@Body() verifyOtpDto: VerifyOtpDto) {
-    return this.employeeService.verifyEmployee(verifyOtpDto);
+  async verifyEmployee(
+    @Body() verifyOtpDto: VerifyOtpDto,
+    @Res() res: Response,
+  ) {
+    const result = await this.employeeService.verifyEmployee(verifyOtpDto);
+
+    // Set cookies with security best practices
+    res.cookie('accessToken', result.accessToken, {
+      httpOnly: true,
+      secure: this.isProduction(),
+      sameSite: 'strict',
+      maxAge: 24 * 60 * 60 * 1000, // 1 day
+      path: '/',
+    });
+
+    res.cookie('refreshToken', result.refreshToken, {
+      httpOnly: true,
+      secure: this.isProduction(),
+      sameSite: 'strict',
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      path: '/',
+    });
+    return res.json({
+      data: result.user,
+    });
   }
 
   @Post('toggle-status')

@@ -38,25 +38,26 @@ let LogService = class LogService {
     async getLogs(filterDto) {
         const { shopId, type, performerName, startDate, endDate } = filterDto;
         const filter = {};
-        if (shopId) {
+        if (shopId && shopId.trim()) {
             filter.shopId = shopId;
         }
-        if (type) {
+        if (type !== 'undefined') {
             filter.type = type;
         }
-        if (performerName) {
+        if (performerName && performerName.trim()) {
             filter.performerName = { $regex: performerName, $options: 'i' };
         }
-        if (startDate || endDate) {
-            filter.createdAt = {};
-            if (startDate) {
-                filter.createdAt.$gte = new Date(startDate);
-            }
-            if (endDate) {
-                const endOfDay = new Date(endDate);
-                endOfDay.setHours(23, 59, 59, 999);
-                filter.createdAt.$lte = endOfDay;
-            }
+        if (startDate && startDate.trim()) {
+            if (!filter.createdAt)
+                filter.createdAt = {};
+            filter.createdAt.$gte = new Date(startDate);
+        }
+        if (endDate && endDate.trim()) {
+            if (!filter.createdAt)
+                filter.createdAt = {};
+            const endOfDay = new Date(endDate);
+            endOfDay.setHours(23, 59, 59, 999);
+            filter.createdAt.$lte = endOfDay;
         }
         const logs = await this.logModel.find(filter).sort({ createdAt: -1 });
         return {

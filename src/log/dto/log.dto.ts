@@ -11,7 +11,7 @@ import { LogType } from '../schemas/log.schema';
 export class CreateLogDto {
   @IsEnum(LogType)
   @IsNotEmpty()
-  type: LogType;
+  type: LogType | string;
 
   @IsString()
   @IsNotEmpty()
@@ -53,7 +53,7 @@ export class LogFilterDto {
 
   @IsEnum(LogType)
   @IsOptional()
-  type?: LogType;
+  type?: LogType | string;
 
   @IsString()
   @IsOptional()

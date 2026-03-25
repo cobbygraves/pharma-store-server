@@ -48,12 +48,6 @@ let EmployeeService = class EmployeeService {
         if (!employerData) {
             throw new common_1.UnauthorizedException('Unauthorized');
         }
-        const user = employeeData.toObject();
-        const { createdAt, updatedAt, __v, ...userInfo } = user;
-        const accessToken = this.authService.signAccessToken(userInfo);
-        const refreshToken = this.authService.signRefreshToken({
-            mobile: employeeData.mobile,
-        });
         const otpCode = (0, util_1.generateOtp)().toString();
         const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
         await this.employeeOtpModel.create({
@@ -62,27 +56,8 @@ let EmployeeService = class EmployeeService {
             expiresAt,
         });
         return {
-            user: userInfo,
-            accessToken,
-            refreshToken,
             message: 'OTP sent successfully',
         };
-    }
-    async verifyOtp(userId, otpCode) {
-        const otp = await this.employeeOtpModel.findOne({
-            userId,
-            otpCode,
-            verified: false,
-        });
-        if (!otp) {
-            throw new common_1.BadRequestException('Invalid or expired OTP');
-        }
-        if (new Date() > otp.expiresAt) {
-            throw new common_1.BadRequestException('OTP has expired');
-        }
-        otp.verified = true;
-        await otp.save();
-        return { message: 'OTP verified successfully' };
     }
     async register(registerDto, accessToken) {
         const { mobile, username, shopId } = registerDto;
@@ -110,23 +85,31 @@ let EmployeeService = class EmployeeService {
         if (!user) {
             throw new common_1.NotFoundException('User not found');
         }
-        let otpRecord;
-        try {
-            otpRecord = await this.employeeOtpModel.findOne({
-                userId: user._id,
-                otpCode: otp,
-                verified: false,
-            });
+        let otpRecord = await this.employeeOtpModel.findOne({
+            userId: user._id,
+            otpCode: otp,
+            verified: false,
+        });
+        if (!otpRecord) {
+            throw new common_1.BadRequestException('Invalid OTP');
         }
-        catch (error) {
-            throw new common_1.BadRequestException('Cannot find any account associated with the OTP');
-        }
-        if (!otpRecord || otpRecord.expiresAt < new Date()) {
-            throw new common_1.BadRequestException('Invalid or expired OTP');
+        if (otpRecord.expiresAt < new Date()) {
+            throw new common_1.BadRequestException('expired OTP');
         }
         otpRecord.verified = true;
         await otpRecord.save();
-        return { message: 'Employee verified successfully' };
+        const userData = user.toObject();
+        const { createdAt, updatedAt, __v, ...userInfo } = userData;
+        const accessToken = this.authService.signAccessToken(userInfo);
+        const refreshToken = this.authService.signRefreshToken({
+            mobile: userData.mobile,
+        });
+        return {
+            user: userInfo,
+            accessToken,
+            refreshToken,
+            message: 'Employee verified successfully',
+        };
     }
     async refreshAccessToken(refreshToken) {
         const decodedToken = this.authService.verifyRefreshToken(refreshToken);

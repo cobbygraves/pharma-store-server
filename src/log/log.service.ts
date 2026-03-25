@@ -29,31 +29,29 @@ export class LogService {
     const filter: any = {};
 
     // Add filters conditionally
-    if (shopId) {
+    if (shopId && shopId.trim()) {
       filter.shopId = shopId;
     }
 
-    if (type) {
+    // Skip type filter if it's not provided
+    if (type !== 'undefined') {
       filter.type = type;
     }
 
-    if (performerName) {
+    if (performerName && performerName.trim()) {
       filter.performerName = { $regex: performerName, $options: 'i' };
     }
 
-    // Date range filtering
-    if (startDate || endDate) {
-      filter.createdAt = {};
+    if (startDate && startDate.trim()) {
+      if (!filter.createdAt) filter.createdAt = {};
+      filter.createdAt.$gte = new Date(startDate);
+    }
 
-      if (startDate) {
-        filter.createdAt.$gte = new Date(startDate);
-      }
-
-      if (endDate) {
-        const endOfDay = new Date(endDate);
-        endOfDay.setHours(23, 59, 59, 999);
-        filter.createdAt.$lte = endOfDay;
-      }
+    if (endDate && endDate.trim()) {
+      if (!filter.createdAt) filter.createdAt = {};
+      const endOfDay = new Date(endDate);
+      endOfDay.setHours(23, 59, 59, 999);
+      filter.createdAt.$lte = endOfDay;
     }
 
     // Fetch logs with filters, sorted by createdAt descending

@@ -58,6 +58,7 @@ export class ShopController {
   @HttpCode(HttpStatus.OK)
   async getShop(@Param('id') id: string, @Req() req: Request) {
     const { accessToken } = req.cookies;
+
     if (!accessToken) {
       throw new BadRequestException('Unauthorized');
     }
