@@ -50,7 +50,8 @@ async function bootstrap() {
     app.enableCors({
         origin: (origin, callback) => {
             const isLocalhost = origin?.startsWith('http://localhost:');
-            if (isLocalhost) {
+            const isHttps = origin?.startsWith('https://');
+            if (isLocalhost || isHttps) {
                 callback(null, true);
             }
             else {
