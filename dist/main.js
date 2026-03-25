@@ -48,10 +48,18 @@ async function bootstrap() {
     const configService = app.get(config_1.ConfigService);
     app.useGlobalFilters(app.get(http_exception_filter_1.AllExceptionsFilter));
     app.enableCors({
-        origin: true,
+        origin: (origin, callback) => {
+            const isLocalhost = origin?.startsWith('http://localhost:');
+            if (isLocalhost) {
+                callback(null, true);
+            }
+            else {
+                callback(new Error('Not allowed by CORS'));
+            }
+        },
         credentials: true,
         methods: ['GET', 'POST', 'PUT', 'DELETE'],
-        allowedHeaders: ['Content-Type', 'X-CSRF-TOKEN'],
+        allowedHeaders: ['Content-Type', 'Authorization'],
     });
     app.use((0, cookie_parser_1.default)());
     app.use(express.json({ limit: '10mb' }));

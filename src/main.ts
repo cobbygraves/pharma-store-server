@@ -14,10 +14,19 @@ async function bootstrap() {
 
   // CORS configuration
   app.enableCors({
-    origin: true,
+    origin: (origin, callback) => {
+      // Allow localhost origins for development
+      const isLocalhost = origin?.startsWith('http://localhost:');
+
+      if (isLocalhost) {
+        callback(null, true);
+      } else {
+        callback(new Error('Not allowed by CORS'));
+      }
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
-    allowedHeaders: ['Content-Type', 'X-CSRF-TOKEN'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
   });
 
   // Cookie parser middleware
