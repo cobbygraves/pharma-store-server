@@ -15,63 +15,32 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ShopController = void 0;
 const common_1 = require("@nestjs/common");
 const shop_service_1 = require("./shop.service");
-const auth_service_1 = require("../authentication/auth/auth.service");
+const jwt_guard_1 = require("../authentication/guards/jwt.guard");
 const shop_dto_1 = require("./dto/shop.dto");
 let ShopController = class ShopController {
     shopService;
-    authService;
-    constructor(shopService, authService) {
+    constructor(shopService) {
         this.shopService = shopService;
-        this.authService = authService;
     }
     async createShop(createShopDto, req) {
-        const { accessToken } = req.cookies;
-        if (!accessToken) {
-            throw new common_1.BadRequestException('Unauthorized');
-        }
-        const decoded = this.authService.verifyAccessToken(accessToken);
-        if (!decoded) {
-            throw new common_1.BadRequestException('Forbidden');
-        }
-        return this.shopService.createShop(createShopDto, decoded.id);
+        const user = req.user;
+        return this.shopService.createShop(createShopDto, user.id);
     }
     async getShops(req) {
-        const { accessToken } = req.cookies;
-        if (!accessToken) {
-            throw new common_1.BadRequestException('Unauthorized');
-        }
-        const decoded = this.authService.verifyAccessToken(accessToken);
-        if (!decoded) {
-            throw new common_1.BadRequestException('Forbidden');
-        }
-        return this.shopService.getShops(decoded.id);
+        const user = req.user;
+        return this.shopService.getShops(user.id);
     }
     async getShop(id, req) {
-        const { accessToken } = req.cookies;
-        if (!accessToken) {
-            throw new common_1.BadRequestException('Unauthorized');
-        }
-        const decoded = this.authService.verifyAccessToken(accessToken);
-        if (!decoded) {
-            throw new common_1.BadRequestException('Forbidden');
-        }
         return this.shopService.getShop(id);
     }
     async updateShop(id, updateShopDto, req) {
-        const { accessToken } = req.cookies;
-        if (!accessToken) {
-            throw new common_1.BadRequestException('Unauthorized');
-        }
-        const decoded = this.authService.verifyAccessToken(accessToken);
-        if (!decoded) {
-            throw new common_1.BadRequestException('Forbidden');
-        }
         return this.shopService.updateShop(id, updateShopDto);
     }
 };
 exports.ShopController = ShopController;
 __decorate([
     (0, common_1.Post)(),
+    (0, common_1.UseGuards)(jwt_guard_1.JwtAuthGuard),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     __param(0, (0, common_1.Body)()),
     __param(1, (0, common_1.Req)()),
@@ -81,6 +50,7 @@ __decorate([
 ], ShopController.prototype, "createShop", null);
 __decorate([
     (0, common_1.Get)(),
+    (0, common_1.UseGuards)(jwt_guard_1.JwtAuthGuard),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
@@ -89,6 +59,7 @@ __decorate([
 ], ShopController.prototype, "getShops", null);
 __decorate([
     (0, common_1.Get)(':id'),
+    (0, common_1.UseGuards)(jwt_guard_1.JwtAuthGuard),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Req)()),
@@ -98,6 +69,7 @@ __decorate([
 ], ShopController.prototype, "getShop", null);
 __decorate([
     (0, common_1.Put)(':id'),
+    (0, common_1.UseGuards)(jwt_guard_1.JwtAuthGuard),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
@@ -108,6 +80,5 @@ __decorate([
 ], ShopController.prototype, "updateShop", null);
 exports.ShopController = ShopController = __decorate([
     (0, common_1.Controller)('shop'),
-    __metadata("design:paramtypes", [shop_service_1.ShopService,
-        auth_service_1.AuthService])
+    __metadata("design:paramtypes", [shop_service_1.ShopService])
 ], ShopController);

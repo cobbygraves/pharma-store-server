@@ -15,14 +15,12 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.TransactionController = void 0;
 const common_1 = require("@nestjs/common");
 const transaction_service_1 = require("./transaction.service");
-const auth_service_1 = require("../authentication/auth/auth.service");
+const jwt_guard_1 = require("../authentication/guards/jwt.guard");
 const transaction_dto_1 = require("./dto/transaction.dto");
 let TransactionController = class TransactionController {
     transactionService;
-    authService;
-    constructor(transactionService, authService) {
+    constructor(transactionService) {
         this.transactionService = transactionService;
-        this.authService = authService;
     }
     async getDashboardTransactions(dashboardDto) {
         const result = await this.transactionService.getDashboardTransactions(dashboardDto);
@@ -32,15 +30,8 @@ let TransactionController = class TransactionController {
         };
     }
     async createTransaction(createTransactionDto, req) {
-        const { accessToken } = req.cookies;
-        if (!accessToken) {
-            throw new common_1.BadRequestException('Unauthorized');
-        }
-        const decoded = this.authService.verifyAccessToken(accessToken);
-        if (!decoded) {
-            throw new common_1.BadRequestException('Forbidden');
-        }
-        const transaction = await this.transactionService.createTransaction(createTransactionDto, decoded.id, decoded.shopId);
+        const user = req.user;
+        const transaction = await this.transactionService.createTransaction(createTransactionDto, user.id, user.shopId);
         return {
             message: 'Transaction created successfully',
             data: transaction,
@@ -79,6 +70,7 @@ __decorate([
 ], TransactionController.prototype, "getDashboardTransactions", null);
 __decorate([
     (0, common_1.Post)(),
+    (0, common_1.UseGuards)(jwt_guard_1.JwtAuthGuard),
     (0, common_1.HttpCode)(201),
     __param(0, (0, common_1.Body)()),
     __param(1, (0, common_1.Req)()),
@@ -108,6 +100,5 @@ __decorate([
 ], TransactionController.prototype, "getTransactions", null);
 exports.TransactionController = TransactionController = __decorate([
     (0, common_1.Controller)('transaction'),
-    __metadata("design:paramtypes", [transaction_service_1.TransactionService,
-        auth_service_1.AuthService])
+    __metadata("design:paramtypes", [transaction_service_1.TransactionService])
 ], TransactionController);

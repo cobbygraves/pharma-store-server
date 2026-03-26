@@ -16,6 +16,7 @@ exports.EmployeeController = void 0;
 const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 const employee_service_1 = require("./employee.service");
+const jwt_guard_1 = require("../authentication/guards/jwt.guard");
 const login_dto_1 = require("./dto/login.dto");
 const employee_dto_1 = require("./dto/employee.dto");
 let EmployeeController = class EmployeeController {
@@ -32,11 +33,8 @@ let EmployeeController = class EmployeeController {
         });
     }
     async register(registerDto, req) {
-        const cookies = req.cookies;
-        if (!cookies?.accessToken) {
-            throw new common_1.BadRequestException('Unauthorized');
-        }
-        return this.employeeService.register(registerDto, cookies.accessToken);
+        const user = req.user;
+        return this.employeeService.register(registerDto, user.accessToken);
     }
     async verifyEmployee(verifyOtpDto, res) {
         const result = await this.employeeService.verifyEmployee(verifyOtpDto);
@@ -97,6 +95,7 @@ __decorate([
 ], EmployeeController.prototype, "login", null);
 __decorate([
     (0, common_1.Post)('register'),
+    (0, common_1.UseGuards)(jwt_guard_1.JwtAuthGuard),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     __param(0, (0, common_1.Body)()),
     __param(1, (0, common_1.Req)()),
@@ -115,6 +114,7 @@ __decorate([
 ], EmployeeController.prototype, "verifyEmployee", null);
 __decorate([
     (0, common_1.Post)('toggle-status'),
+    (0, common_1.UseGuards)(jwt_guard_1.JwtAuthGuard),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
@@ -123,6 +123,7 @@ __decorate([
 ], EmployeeController.prototype, "toggleActivation", null);
 __decorate([
     (0, common_1.Post)('logout'),
+    (0, common_1.UseGuards)(jwt_guard_1.JwtAuthGuard),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Res)()),
     __metadata("design:type", Function),

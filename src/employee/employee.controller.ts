@@ -38,14 +38,11 @@ export class EmployeeController {
   }
 
   @Post('register')
+  @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.CREATED)
   async register(@Body() registerDto: RegisterDto, @Req() req: Request) {
-    const cookies = req.cookies;
-    if (!cookies?.accessToken) {
-      throw new BadRequestException('Unauthorized');
-    }
-
-    return this.employeeService.register(registerDto, cookies.accessToken);
+    const user = req.user as any;
+    return this.employeeService.register(registerDto, user.accessToken);
   }
 
   @Post('verify')
@@ -78,12 +75,14 @@ export class EmployeeController {
   }
 
   @Post('toggle-status')
+  @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   async toggleActivation(@Body() toggleDto: ToggleActivationDto) {
     return this.employeeService.toggleActivation(toggleDto);
   }
 
   @Post('logout')
+  @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   async logout(@Res() res: Response) {
     res.clearCookie('accessToken', { path: '/' });

@@ -5,12 +5,13 @@ import {
   Body,
   Param,
   Req,
+  UseGuards,
   BadRequestException,
   HttpCode,
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { TransactionService } from './transaction.service';
-import { AuthService } from '../authentication/auth/auth.service';
+import { JwtAuthGuard } from '../authentication/guards/jwt.guard';
 import {
   CreateTransactionDto,
   DashboardTransactionDto,
@@ -18,10 +19,7 @@ import {
 
 @Controller('transaction')
 export class TransactionController {
-  constructor(
-    private readonly transactionService: TransactionService,
-    private readonly authService: AuthService,
-  ) {}
+  constructor(private readonly transactionService: TransactionService) {}
 
   @Post('overview')
   @HttpCode(200)
@@ -37,25 +35,17 @@ export class TransactionController {
   }
 
   @Post()
+  @UseGuards(JwtAuthGuard)
   @HttpCode(201)
   async createTransaction(
     @Body() createTransactionDto: CreateTransactionDto,
     @Req() req: Request,
   ) {
-    const { accessToken } = req.cookies;
-    if (!accessToken) {
-      throw new BadRequestException('Unauthorized');
-    }
-
-    const decoded = this.authService.verifyAccessToken(accessToken);
-    if (!decoded) {
-      throw new BadRequestException('Forbidden');
-    }
-
+    const user = req.user as any;
     const transaction = await this.transactionService.createTransaction(
       createTransactionDto,
-      decoded.id,
-      decoded.shopId,
+      user.id,
+      user.shopId,
     );
 
     return {
