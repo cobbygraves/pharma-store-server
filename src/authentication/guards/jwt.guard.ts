@@ -18,6 +18,11 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('Access token is missing');
     }
 
+    // Check if token is blacklisted
+    if (this.authService.isTokenBlacklisted(accessToken)) {
+      throw new UnauthorizedException('Token has been invalidated');
+    }
+
     const decoded = this.authService.verifyAccessToken(accessToken);
     if (!decoded) {
       throw new UnauthorizedException('Invalid or expired token');

@@ -16,12 +16,31 @@ exports.AppController = void 0;
 const common_1 = require("@nestjs/common");
 const app_dto_1 = require("./app.dto");
 const jwt_guard_1 = require("./authentication/guards/jwt.guard");
+const auth_service_1 = require("./authentication/auth/auth.service");
+const config_1 = require("@nestjs/config");
 let AppController = class AppController {
+    authService;
+    configService;
+    constructor(authService, configService) {
+        this.authService = authService;
+        this.configService = configService;
+    }
     getServerStatus() {
         return 'Server is running!';
     }
     getUserDetails(request) {
         return request.user;
+    }
+    logout(request, res) {
+        const accessToken = request.cookies?.accessToken;
+        if (accessToken) {
+            this.authService.blacklistToken(accessToken);
+        }
+        res.clearCookie('accessToken', { path: '/', httpOnly: true });
+        res.clearCookie('refreshToken', { path: '/', httpOnly: true });
+        return res.json({
+            message: 'Successfully logged out',
+        });
     }
 };
 exports.AppController = AppController;
@@ -39,6 +58,18 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", app_dto_1.UserDto)
 ], AppController.prototype, "getUserDetails", null);
+__decorate([
+    (0, common_1.UseGuards)(jwt_guard_1.JwtAuthGuard),
+    (0, common_1.Post)('/auth/logout'),
+    (0, common_1.HttpCode)(common_1.HttpStatus.OK),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Res)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", void 0)
+], AppController.prototype, "logout", null);
 exports.AppController = AppController = __decorate([
-    (0, common_1.Controller)()
+    (0, common_1.Controller)(),
+    __metadata("design:paramtypes", [auth_service_1.AuthService,
+        config_1.ConfigService])
 ], AppController);

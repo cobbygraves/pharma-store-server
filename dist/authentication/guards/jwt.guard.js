@@ -23,6 +23,9 @@ let JwtAuthGuard = class JwtAuthGuard {
         if (!accessToken) {
             throw new common_1.UnauthorizedException('Access token is missing');
         }
+        if (this.authService.isTokenBlacklisted(accessToken)) {
+            throw new common_1.UnauthorizedException('Token has been invalidated');
+        }
         const decoded = this.authService.verifyAccessToken(accessToken);
         if (!decoded) {
             throw new common_1.UnauthorizedException('Invalid or expired token');

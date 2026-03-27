@@ -2,12 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcryptjs';
+import { TokenBlacklistService } from '../services/token-blacklist.service';
 
 @Injectable()
 export class AuthService {
   constructor(
     private jwtService: JwtService,
     private configService: ConfigService,
+    private tokenBlacklistService: TokenBlacklistService,
   ) {}
 
   signAccessToken(payload: any, options?: any) {
@@ -52,5 +54,13 @@ export class AuthService {
 
   async hashBcrypt(value: string): Promise<string> {
     return bcrypt.hash(value, 10);
+  }
+
+  blacklistToken(token: string): void {
+    this.tokenBlacklistService.addToBlacklist(token);
+  }
+
+  isTokenBlacklisted(token: string): boolean {
+    return this.tokenBlacklistService.isBlacklisted(token);
   }
 }

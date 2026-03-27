@@ -13,6 +13,7 @@ const passport_1 = require("@nestjs/passport");
 const config_1 = require("@nestjs/config");
 const auth_service_1 = require("./auth.service");
 const jwt_strategy_1 = require("../strategies/jwt.strategy");
+const token_blacklist_service_1 = require("../services/token-blacklist.service");
 let AuthModule = class AuthModule {
 };
 exports.AuthModule = AuthModule;
@@ -28,7 +29,7 @@ exports.AuthModule = AuthModule = __decorate([
                 }),
             }),
         ],
-        providers: [auth_service_1.AuthService, jwt_strategy_1.JwtStrategy],
-        exports: [auth_service_1.AuthService],
+        providers: [auth_service_1.AuthService, jwt_strategy_1.JwtStrategy, token_blacklist_service_1.TokenBlacklistService],
+        exports: [auth_service_1.AuthService, token_blacklist_service_1.TokenBlacklistService],
     })
 ], AuthModule);

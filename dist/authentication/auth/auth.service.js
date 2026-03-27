@@ -47,12 +47,15 @@ const common_1 = require("@nestjs/common");
 const jwt_1 = require("@nestjs/jwt");
 const config_1 = require("@nestjs/config");
 const bcrypt = __importStar(require("bcryptjs"));
+const token_blacklist_service_1 = require("../services/token-blacklist.service");
 let AuthService = class AuthService {
     jwtService;
     configService;
-    constructor(jwtService, configService) {
+    tokenBlacklistService;
+    constructor(jwtService, configService, tokenBlacklistService) {
         this.jwtService = jwtService;
         this.configService = configService;
+        this.tokenBlacklistService = tokenBlacklistService;
     }
     signAccessToken(payload, options) {
         const defaultOptions = { expiresIn: '1d' };
@@ -91,10 +94,17 @@ let AuthService = class AuthService {
     async hashBcrypt(value) {
         return bcrypt.hash(value, 10);
     }
+    blacklistToken(token) {
+        this.tokenBlacklistService.addToBlacklist(token);
+    }
+    isTokenBlacklisted(token) {
+        return this.tokenBlacklistService.isBlacklisted(token);
+    }
 };
 exports.AuthService = AuthService;
 exports.AuthService = AuthService = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [jwt_1.JwtService,
-        config_1.ConfigService])
+        config_1.ConfigService,
+        token_blacklist_service_1.TokenBlacklistService])
 ], AuthService);
