@@ -70,14 +70,8 @@ export class EmployeeService {
     };
   }
 
-  async register(registerDto: RegisterDto, accessToken: string) {
+  async register(registerDto: RegisterDto, employerId: string) {
     const { mobile, username, shopId } = registerDto;
-
-    // Verify access token
-    const decoded = this.authService.verifyAccessToken(accessToken);
-    if (!decoded) {
-      throw new UnauthorizedException('Invalid or expired token');
-    }
 
     // Check if employee already exists
     const existingEmployee = await this.employeeModel.findOne({ mobile });
@@ -91,7 +85,7 @@ export class EmployeeService {
       username,
       mobile,
       shopId,
-      employerId: decoded.id || decoded.employerId,
+      employerId: employerId,
     });
 
     await newEmployee.save();

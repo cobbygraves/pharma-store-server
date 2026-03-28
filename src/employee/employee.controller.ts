@@ -42,7 +42,7 @@ export class EmployeeController {
   @HttpCode(HttpStatus.CREATED)
   async register(@Body() registerDto: RegisterDto, @Req() req: Request) {
     const user = req.user as any;
-    return this.employeeService.register(registerDto, user.accessToken);
+    return this.employeeService.register(registerDto, user.id);
   }
 
   @Post('verify')

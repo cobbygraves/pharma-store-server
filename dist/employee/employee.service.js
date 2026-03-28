@@ -59,12 +59,8 @@ let EmployeeService = class EmployeeService {
             message: 'OTP sent successfully',
         };
     }
-    async register(registerDto, accessToken) {
+    async register(registerDto, employerId) {
         const { mobile, username, shopId } = registerDto;
-        const decoded = this.authService.verifyAccessToken(accessToken);
-        if (!decoded) {
-            throw new common_1.UnauthorizedException('Invalid or expired token');
-        }
         const existingEmployee = await this.employeeModel.findOne({ mobile });
         if (existingEmployee) {
             throw new common_1.ConflictException('User already exists');
@@ -74,7 +70,7 @@ let EmployeeService = class EmployeeService {
             username,
             mobile,
             shopId,
-            employerId: decoded.id || decoded.employerId,
+            employerId: employerId,
         });
         await newEmployee.save();
         return { message: 'Employee created successfully' };
