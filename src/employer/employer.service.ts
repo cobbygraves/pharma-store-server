@@ -73,11 +73,7 @@ export class EmployerService {
   }
 
   async register(registerDto: RegisterDto) {
-    const { mobile, username, pin, confirmPin } = registerDto;
-
-    if (pin !== confirmPin) {
-      throw new BadRequestException('Pins do not match');
-    }
+    const { mobile, username, pin } = registerDto;
 
     // Check if employer already exists
     const existingUser = await this.employerModel.findOne({ mobile });
@@ -180,7 +176,7 @@ export class EmployerService {
     }
 
     // Find OTP record
-    let otpRecord;
+    let otpRecord: EmployerOtp | null;
     try {
       otpRecord = await this.employerOtpModel.findOne({
         userId: user._id,

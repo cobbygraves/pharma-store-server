@@ -96,10 +96,7 @@ let EmployerService = class EmployerService {
         };
     }
     async register(registerDto) {
-        const { mobile, username, pin, confirmPin } = registerDto;
-        if (pin !== confirmPin) {
-            throw new common_1.BadRequestException('Pins do not match');
-        }
+        const { mobile, username, pin } = registerDto;
         const existingUser = await this.employerModel.findOne({ mobile });
         if (existingUser) {
             throw new common_1.ConflictException('User already exists, please login');
