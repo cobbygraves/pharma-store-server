@@ -73,11 +73,7 @@ export class EmployerService {
   }
 
   async register(registerDto: RegisterDto) {
-    const { mobile, username, pin, confirmPin } = registerDto;
-
-    if (pin !== confirmPin) {
-      throw new BadRequestException('Pins do not match');
-    }
+    const { mobile, username, pin } = registerDto;
 
     // Check if employer already exists
     const existingUser = await this.employerModel.findOne({ mobile });
@@ -86,7 +82,7 @@ export class EmployerService {
     }
 
     // Hash pin
-    const hashedPin = await bcrypt.hash(pin, 10);
+    const hashedPin = await this.authService.hashBcrypt(pin);
 
     // Create new employer
     const newEmployer = new this.employerModel({
@@ -180,7 +176,7 @@ export class EmployerService {
     }
 
     // Find OTP record
-    let otpRecord;
+    let otpRecord: EmployerOtp | null;
     try {
       otpRecord = await this.employerOtpModel.findOne({
         userId: user._id,
@@ -198,7 +194,7 @@ export class EmployerService {
     }
 
     // Hash new pin
-    const hashedPin = await bcrypt.hash(newPin, 10);
+    const hashedPin = await this.authService.hashBcrypt(newPin);
 
     // Update employer pin
     await this.employerModel.updateOne({ mobile }, { pin: hashedPin });
