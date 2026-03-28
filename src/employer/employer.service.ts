@@ -82,7 +82,7 @@ export class EmployerService {
     }
 
     // Hash pin
-    const hashedPin = await bcrypt.hash(pin, 10);
+    const hashedPin = await this.authService.hashBcrypt(pin);
 
     // Create new employer
     const newEmployer = new this.employerModel({
@@ -194,7 +194,7 @@ export class EmployerService {
     }
 
     // Hash new pin
-    const hashedPin = await bcrypt.hash(newPin, 10);
+    const hashedPin = await this.authService.hashBcrypt(newPin);
 
     // Update employer pin
     await this.employerModel.updateOne({ mobile }, { pin: hashedPin });
