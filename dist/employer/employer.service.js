@@ -101,7 +101,7 @@ let EmployerService = class EmployerService {
         if (existingUser) {
             throw new common_1.ConflictException('User already exists, please login');
         }
-        const hashedPin = await bcrypt.hash(pin, 10);
+        const hashedPin = await this.authService.hashBcrypt(pin);
         const newEmployer = new this.employerModel({
             id: (0, uuid_1.v4)(),
             username,
@@ -177,7 +177,7 @@ let EmployerService = class EmployerService {
         if (!otpRecord || otpRecord.expiresAt < new Date()) {
             throw new common_1.BadRequestException('Invalid or expired OTP');
         }
-        const hashedPin = await bcrypt.hash(newPin, 10);
+        const hashedPin = await this.authService.hashBcrypt(newPin);
         await this.employerModel.updateOne({ mobile }, { pin: hashedPin });
         otpRecord.verified = true;
         await otpRecord.save();
