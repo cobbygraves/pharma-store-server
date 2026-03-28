@@ -34,7 +34,7 @@ let EmployeeController = class EmployeeController {
     }
     async register(registerDto, req) {
         const user = req.user;
-        return this.employeeService.register(registerDto, user.accessToken);
+        return this.employeeService.register(registerDto, user.id);
     }
     async verifyEmployee(verifyOtpDto, res) {
         const result = await this.employeeService.verifyEmployee(verifyOtpDto);
