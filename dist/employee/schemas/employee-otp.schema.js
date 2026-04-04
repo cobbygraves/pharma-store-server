@@ -13,12 +13,13 @@ exports.EmployeeOtpSchema = exports.EmployeeOtp = void 0;
 const mongoose_1 = require("@nestjs/mongoose");
 const mongoose_2 = require("mongoose");
 const mongoose_3 = require("mongoose");
+const mongodb_1 = require("mongodb");
 let EmployeeOtp = class EmployeeOtp extends mongoose_2.Document {
-    userId;
-    otpCode;
-    expiresAt;
-    verified;
-    createdAt;
+    userId = new mongodb_1.ObjectId();
+    otpCode = '';
+    expiresAt = new Date();
+    verified = false;
+    createdAt = new Date();
 };
 exports.EmployeeOtp = EmployeeOtp;
 __decorate([
