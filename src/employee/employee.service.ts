@@ -9,10 +9,10 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { v4 as uuidv4 } from 'uuid';
 import { Employee } from './schemas/employee.schema';
-import { Employer } from 'src/employer/schemas/employer.schema';
+import { Employer } from '../employer/schemas/employer.schema';
 import { EmployeeOtp } from './schemas/employee-otp.schema';
-import { AuthService } from 'src/authentication/auth/auth.service';
-import { generateOtp } from 'src/lib/util';
+import { AuthService } from '../authentication/auth/auth.service';
+import { generateOtp } from '../lib/util';
 import { LoginDto } from './dto/login.dto';
 import {
   RegisterDto,

@@ -14,7 +14,7 @@ const employee_controller_1 = require("./employee.controller");
 const employee_schema_1 = require("./schemas/employee.schema");
 const employer_schema_1 = require("../employer/schemas/employer.schema");
 const employee_otp_schema_1 = require("./schemas/employee-otp.schema");
-const shop_schema_1 = require("./schemas/shop.schema");
+const shop_schema_1 = require("../shop/schemas/shop.schema");
 const auth_module_1 = require("../authentication/auth/auth.module");
 let EmployeeModule = class EmployeeModule {
 };

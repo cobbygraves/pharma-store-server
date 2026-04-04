@@ -11,9 +11,9 @@ import { v4 as uuidv4 } from 'uuid';
 import * as bcrypt from 'bcryptjs';
 import { Employer } from './schemas/employer.schema';
 import { EmployerOtp } from './schemas/employer-otp.schema';
-import { Employee } from 'src/employee/schemas/employee.schema';
-import { AuthService } from 'src/authentication/auth/auth.service';
-import { generateOtp } from 'src/lib/util';
+import { Employee } from '../employee/schemas/employee.schema';
+import { AuthService } from '../authentication/auth/auth.service';
+import { generateOtp } from '../lib/util';
 import {
   LoginDto,
   RegisterDto,
@@ -189,7 +189,11 @@ export class EmployerService {
       );
     }
 
-    if (!otpRecord || otpRecord.expiresAt < new Date()) {
+    if (
+      !otpRecord ||
+      !otpRecord.expiresAt ||
+      otpRecord.expiresAt < new Date()
+    ) {
       throw new BadRequestException('Invalid or expired OTP');
     }
 

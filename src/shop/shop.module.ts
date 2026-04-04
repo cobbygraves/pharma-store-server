@@ -3,7 +3,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { ShopService } from './shop.service';
 import { ShopController } from './shop.controller';
 import { Shop, ShopSchema } from './schemas/shop.schema';
-import { AuthModule } from 'src/authentication/auth/auth.module';
+import { AuthModule } from '../authentication/auth/auth.module';
 
 @Module({
   imports: [

@@ -14,7 +14,7 @@ import {
 import type { Response, Request } from 'express';
 import { ConfigService } from '@nestjs/config';
 import { EmployerService } from './employer.service';
-import { AuthService } from 'src/authentication/auth/auth.service';
+import { AuthService } from '../authentication/auth/auth.service';
 import {
   LoginDto,
   RegisterDto,

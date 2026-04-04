@@ -13,7 +13,7 @@ import {
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { ShopService } from './shop.service';
-import { JwtAuthGuard } from 'src/authentication/guards/jwt.guard';
+import { JwtAuthGuard } from '../authentication/guards/jwt.guard';
 import { CreateShopDto, UpdateShopDto } from './dto/shop.dto';
 
 @Controller('shop')

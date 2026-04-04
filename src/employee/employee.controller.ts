@@ -12,7 +12,7 @@ import {
 import type { Response, Request } from 'express';
 import { ConfigService } from '@nestjs/config';
 import { EmployeeService } from './employee.service';
-import { JwtAuthGuard } from 'src/authentication/guards/jwt.guard';
+import { JwtAuthGuard } from '../authentication/guards/jwt.guard';
 import { LoginDto } from './dto/login.dto';
 import {
   RegisterDto,
