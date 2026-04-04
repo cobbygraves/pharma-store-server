@@ -12,15 +12,16 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.EmployeeSchema = exports.Employee = void 0;
 const mongoose_1 = require("@nestjs/mongoose");
 const mongoose_2 = require("mongoose");
+const shop_schema_1 = require("./shop.schema");
 let Employee = class Employee extends mongoose_2.Document {
-    id;
-    mobile;
-    username;
-    isActive;
-    role;
+    id = '';
+    mobile = '';
+    username = '';
+    isActive = true;
+    role = 'EMPLOYEE';
     employerId;
     shopId;
-    shopName;
+    shop;
     createdAt;
     updatedAt;
 };
@@ -54,9 +55,9 @@ __decorate([
     __metadata("design:type", String)
 ], Employee.prototype, "shopId", void 0);
 __decorate([
-    (0, mongoose_1.Prop)(),
-    __metadata("design:type", String)
-], Employee.prototype, "shopName", void 0);
+    (0, mongoose_1.Prop)({ type: shop_schema_1.ShopSchema.pick(['name']) }),
+    __metadata("design:type", Object)
+], Employee.prototype, "shop", void 0);
 __decorate([
     (0, mongoose_1.Prop)({ default: () => new Date() }),
     __metadata("design:type", Date)
@@ -75,9 +76,14 @@ exports.EmployeeSchema.virtual('employer', {
     foreignField: 'id',
     justOne: true,
 });
-exports.EmployeeSchema.virtual('shop', {
-    ref: 'Shop',
-    localField: 'shopId',
-    foreignField: 'id',
-    justOne: true,
+exports.EmployeeSchema.pre('save', async function () {
+    const employee = this;
+    if (employee.shopId && !employee.shop) {
+        const db = this.db;
+        const ShopModel = db.model('Shop');
+        const shop = await ShopModel.findOne({ id: employee.shopId });
+        if (shop) {
+            employee.shop = { name: shop.name };
+        }
+    }
 });

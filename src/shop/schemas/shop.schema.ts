@@ -4,22 +4,22 @@ import { Document } from 'mongoose';
 @Schema({ timestamps: false, toJSON: { virtuals: true } })
 export class Shop extends Document {
   @Prop({ required: true, unique: true })
-  id: string;
+  id: string = '';
 
   @Prop({ required: true })
-  employerId: string;
+  employerId: string = '';
 
   @Prop({ required: true })
-  name: string;
+  name: string = '';
 
   @Prop({ required: true })
-  location: string;
+  location: string = '';
 
   @Prop({ default: '0' })
-  currentSales: string;
+  currentSales: string = '0';
 
   @Prop({ default: () => new Date() })
-  createdAt: Date;
+  createdAt?: Date;
 }
 
 export const ShopSchema = SchemaFactory.createForClass(Shop);

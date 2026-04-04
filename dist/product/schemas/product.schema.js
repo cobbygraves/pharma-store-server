@@ -13,14 +13,14 @@ exports.ProductSchema = exports.Product = void 0;
 const mongoose_1 = require("@nestjs/mongoose");
 const mongoose_2 = require("mongoose");
 let Product = class Product extends mongoose_2.Document {
-    id;
-    name;
-    quantity;
-    costPrice;
-    sellingPrice;
-    shopId;
-    createdAt;
-    updatedAt;
+    id = '';
+    name = '';
+    quantity = 0;
+    costPrice = 0;
+    sellingPrice = 0;
+    shopId = '';
+    createdAt = new Date();
+    updatedAt = new Date();
 };
 exports.Product = Product;
 __decorate([

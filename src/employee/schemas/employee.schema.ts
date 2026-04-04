@@ -1,37 +1,38 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
+import { ShopSchema } from '../../shop/schemas/shop.schema';
 
 @Schema({ timestamps: false, toJSON: { virtuals: true } })
 export class Employee extends Document {
   @Prop({ required: true, unique: true })
-  id: string;
+  id: string = '';
 
   @Prop({ required: true, unique: true })
-  mobile: string;
+  mobile: string = '';
 
   @Prop({ required: true })
-  username: string;
+  username: string = '';
 
   @Prop({ default: true })
-  isActive: boolean;
+  isActive: boolean = true;
 
   @Prop({ default: 'EMPLOYEE' })
-  role: string;
+  role: string = 'EMPLOYEE';
 
   @Prop({ required: true })
-  employerId: string;
+  employerId?: string;
 
   @Prop({ required: true })
-  shopId: string;
+  shopId?: string;
 
-  @Prop()
-  shopName?: string;
-
-  @Prop({ default: () => new Date() })
-  createdAt: Date;
+  @Prop({ type: ShopSchema.pick(['name']) })
+  shop?: { name: string };
 
   @Prop({ default: () => new Date() })
-  updatedAt: Date;
+  createdAt?: Date;
+
+  @Prop({ default: () => new Date() })
+  updatedAt?: Date;
 }
 
 export const EmployeeSchema = SchemaFactory.createForClass(Employee);
@@ -44,9 +45,15 @@ EmployeeSchema.virtual('employer', {
   justOne: true,
 });
 
-EmployeeSchema.virtual('shop', {
-  ref: 'Shop',
-  localField: 'shopId',
-  foreignField: 'id',
-  justOne: true,
+// Middleware to auto-embed shopName
+EmployeeSchema.pre('save', async function () {
+  const employee = this as Employee;
+  if (employee.shopId && !employee.shop) {
+    const db = this.db;
+    const ShopModel = db.model('Shop');
+    const shop = await ShopModel.findOne({ id: employee.shopId });
+    if (shop) {
+      employee.shop = { name: shop.name };
+    }
+  }
 });
