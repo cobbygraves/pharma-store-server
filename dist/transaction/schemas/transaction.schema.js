@@ -34,14 +34,14 @@ __decorate([
     __metadata("design:type", String)
 ], EmployeeInfo.prototype, "username", void 0);
 let Transaction = class Transaction extends mongoose_2.Document {
-    id;
+    id = '';
     type;
-    description;
-    amount;
+    description = '';
+    amount = 0;
     shop;
     employee;
-    employeeId;
-    shopId;
+    employeeId = '';
+    shopId = '';
     createdAt;
     updatedAt;
 };

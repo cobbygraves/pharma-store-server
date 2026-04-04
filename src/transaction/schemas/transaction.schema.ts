@@ -8,27 +8,27 @@ export enum TransactionType {
 
 export class ShopInfo {
   @Prop()
-  name: string;
+  name?: string;
 }
 
 export class EmployeeInfo {
   @Prop()
-  username: string;
+  username?: string;
 }
 
 @Schema({ timestamps: true, toJSON: { virtuals: true } })
 export class Transaction extends Document {
   @Prop({ required: true, unique: true })
-  id: string;
+  id: string = '';
 
   @Prop({ required: true, enum: TransactionType })
-  type: TransactionType;
+  type?: TransactionType;
 
   @Prop({ default: '' })
-  description: string;
+  description: string = '';
 
   @Prop({ required: true })
-  amount: number;
+  amount: number = 0;
 
   @Prop({ type: ShopInfo })
   shop?: ShopInfo;
@@ -37,16 +37,16 @@ export class Transaction extends Document {
   employee?: EmployeeInfo;
 
   @Prop({ required: true })
-  employeeId: string;
+  employeeId: string = '';
 
   @Prop({ required: true })
-  shopId: string;
+  shopId: string = '';
 
   @Prop({ default: () => new Date() })
-  createdAt: Date;
+  createdAt?: Date;
 
   @Prop({ default: () => new Date() })
-  updatedAt: Date;
+  updatedAt?: Date;
 }
 
 export const TransactionSchema = SchemaFactory.createForClass(Transaction);

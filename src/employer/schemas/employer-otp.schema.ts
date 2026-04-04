@@ -5,19 +5,19 @@ import { Types } from 'mongoose';
 @Schema({ timestamps: false })
 export class EmployerOtp extends Document {
   @Prop({ required: true, type: Types.ObjectId, ref: 'Employer' })
-  userId: Types.ObjectId;
+  userId?: Types.ObjectId;
 
   @Prop({ required: true })
-  otpCode: string;
+  otpCode: string = '';
 
   @Prop({ required: true })
-  expiresAt: Date;
+  expiresAt?: Date;
 
   @Prop({ default: false })
-  verified: boolean;
+  verified: boolean = false;
 
   @Prop({ default: () => new Date() })
-  createdAt: Date;
+  createdAt?: Date;
 }
 
 export const EmployerOtpSchema = SchemaFactory.createForClass(EmployerOtp);

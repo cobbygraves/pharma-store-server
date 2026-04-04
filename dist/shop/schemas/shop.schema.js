@@ -13,11 +13,11 @@ exports.ShopSchema = exports.Shop = void 0;
 const mongoose_1 = require("@nestjs/mongoose");
 const mongoose_2 = require("mongoose");
 let Shop = class Shop extends mongoose_2.Document {
-    id;
-    employerId;
-    name;
-    location;
-    currentSales;
+    id = '';
+    employerId = '';
+    name = '';
+    location = '';
+    currentSales = '0';
     createdAt;
 };
 exports.Shop = Shop;

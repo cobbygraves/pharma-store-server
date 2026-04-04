@@ -4,28 +4,28 @@ import { Document } from 'mongoose';
 @Schema({ timestamps: true })
 export class Employer extends Document {
   @Prop({ required: true, unique: true })
-  id: string;
+  id?: string;
 
   @Prop({ required: true, unique: true })
-  mobile: string;
+  mobile?: string;
 
   @Prop({ required: true })
-  username: string;
+  username?: string;
 
   @Prop({ required: true, select: false })
-  pin: string;
+  pin?: string;
 
   @Prop({ default: 'EMPLOYER' })
-  role: string;
+  role?: string;
 
   @Prop({ default: null })
   shopId?: string;
 
   @Prop({ default: () => new Date() })
-  createdAt: Date;
+  createdAt?: Date;
 
   @Prop({ default: () => new Date() })
-  updatedAt: Date;
+  updatedAt?: Date;
 }
 
 export const EmployerSchema = SchemaFactory.createForClass(Employer);
