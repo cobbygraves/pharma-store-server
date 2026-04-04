@@ -4,7 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import cookieParser from 'cookie-parser';
 import * as express from 'express';
 import { AllExceptionsFilter } from './filters/http-exception.filter';
-import { logger } from 'src/lib/util';
+import { logger } from './lib/util';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);

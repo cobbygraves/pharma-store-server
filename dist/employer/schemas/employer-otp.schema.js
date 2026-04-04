@@ -11,14 +11,15 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.EmployerOtpSchema = exports.EmployerOtp = void 0;
 const mongoose_1 = require("@nestjs/mongoose");
+const mongodb_1 = require("mongodb");
 const mongoose_2 = require("mongoose");
 const mongoose_3 = require("mongoose");
 let EmployerOtp = class EmployerOtp extends mongoose_2.Document {
-    userId;
-    otpCode;
-    expiresAt;
-    verified;
-    createdAt;
+    userId = new mongodb_1.ObjectId();
+    otpCode = '';
+    expiresAt = new Date();
+    verified = false;
+    createdAt = new Date();
 };
 exports.EmployerOtp = EmployerOtp;
 __decorate([

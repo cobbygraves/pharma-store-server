@@ -174,7 +174,9 @@ let EmployerService = class EmployerService {
         catch (error) {
             throw new common_1.BadRequestException('Cannot find any account associated with the OTP');
         }
-        if (!otpRecord || otpRecord.expiresAt < new Date()) {
+        if (!otpRecord ||
+            !otpRecord.expiresAt ||
+            otpRecord.expiresAt < new Date()) {
             throw new common_1.BadRequestException('Invalid or expired OTP');
         }
         const hashedPin = await this.authService.hashBcrypt(newPin);

@@ -4,8 +4,8 @@ import { EmployerService } from './employer.service';
 import { EmployerController } from './employer.controller';
 import { Employer, EmployerSchema } from './schemas/employer.schema';
 import { EmployerOtp, EmployerOtpSchema } from './schemas/employer-otp.schema';
-import { Employee, EmployeeSchema } from 'src/employee/schemas/employee.schema';
-import { AuthModule } from 'src/authentication/auth/auth.module';
+import { Employee, EmployeeSchema } from '../employee/schemas/employee.schema';
+import { AuthModule } from '../authentication/auth/auth.module';
 
 @Module({
   imports: [

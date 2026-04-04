@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Request, Response } from 'express';
-import { logger } from 'src/lib/util';
+import { logger } from '../lib/util';
 
 @Catch()
 @Injectable()
