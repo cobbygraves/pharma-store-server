@@ -11,6 +11,7 @@ async function bootstrap() {
   const configService = app.get(ConfigService);
 
   app.useGlobalFilters(app.get(AllExceptionsFilter));
+  app.useGlobalPipes();
 
   // CORS configuration
   app.enableCors({

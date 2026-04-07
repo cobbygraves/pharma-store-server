@@ -12,11 +12,11 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateProductDto = exports.CreateProductDto = void 0;
 const class_validator_1 = require("class-validator");
 class CreateProductDto {
-    name;
-    quantity;
-    costPrice;
-    sellingPrice;
-    shopId;
+    name = '';
+    quantity = 0;
+    costPrice = 0;
+    sellingPrice = 0;
+    shopId = '';
 }
 exports.CreateProductDto = CreateProductDto;
 __decorate([

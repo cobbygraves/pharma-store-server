@@ -12,8 +12,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateEmployeeDto = exports.ResetPinDto = exports.RequestPinResetDto = exports.RegisterDto = exports.LoginDto = void 0;
 const class_validator_1 = require("class-validator");
 class LoginDto {
-    mobile;
-    pin;
+    mobile = '';
+    pin = '';
 }
 exports.LoginDto = LoginDto;
 __decorate([
@@ -27,10 +27,10 @@ __decorate([
     __metadata("design:type", String)
 ], LoginDto.prototype, "pin", void 0);
 class RegisterDto {
-    mobile;
-    username;
-    pin;
-    confirmPin;
+    mobile = '';
+    username = '';
+    pin = '';
+    confirmPin = '';
 }
 exports.RegisterDto = RegisterDto;
 __decorate([
@@ -55,7 +55,7 @@ __decorate([
     __metadata("design:type", String)
 ], RegisterDto.prototype, "confirmPin", void 0);
 class RequestPinResetDto {
-    mobile;
+    mobile = '';
 }
 exports.RequestPinResetDto = RequestPinResetDto;
 __decorate([
@@ -64,10 +64,10 @@ __decorate([
     __metadata("design:type", String)
 ], RequestPinResetDto.prototype, "mobile", void 0);
 class ResetPinDto {
-    mobile;
-    otp;
-    newPin;
-    confirmPin;
+    mobile = '';
+    otp = '';
+    newPin = '';
+    confirmPin = '';
 }
 exports.ResetPinDto = ResetPinDto;
 __decorate([

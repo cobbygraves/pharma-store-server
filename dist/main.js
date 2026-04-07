@@ -47,6 +47,7 @@ async function bootstrap() {
     const app = await core_1.NestFactory.create(app_module_1.AppModule);
     const configService = app.get(config_1.ConfigService);
     app.useGlobalFilters(app.get(http_exception_filter_1.AllExceptionsFilter));
+    app.useGlobalPipes();
     app.enableCors({
         origin: true,
         credentials: true,

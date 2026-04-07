@@ -1,57 +1,57 @@
-import { IsString, IsNotEmpty, MinLength, Matches } from 'class-validator';
+import { IsString, IsNotEmpty, MinLength, maxLength } from 'class-validator';
 
 export class LoginDto {
   @IsString()
   @IsNotEmpty()
-  mobile: string;
+  mobile: string = '';
 
   @IsString()
   @IsNotEmpty()
-  pin: string;
+  pin: string = '';
 }
 
 export class RegisterDto {
   @IsString()
   @IsNotEmpty()
-  mobile: string;
+  mobile: string = '';
 
   @IsString()
   @IsNotEmpty()
-  username: string;
+  username: string = '';
 
   @IsString()
   @IsNotEmpty()
   @MinLength(4)
-  pin: string;
+  pin: string = '';
 
   @IsString()
   @IsNotEmpty()
-  confirmPin: string;
+  confirmPin: string = '';
 }
 
 export class RequestPinResetDto {
   @IsString()
   @IsNotEmpty()
-  mobile: string;
+  mobile: string = '';
 }
 
 export class ResetPinDto {
   @IsString()
   @IsNotEmpty()
-  mobile: string;
+  mobile: string = '';
 
   @IsString()
   @IsNotEmpty()
-  otp: string;
+  otp: string = '';
 
   @IsString()
   @IsNotEmpty()
   @MinLength(4)
-  newPin: string;
+  newPin: string = '';
 
   @IsString()
   @IsNotEmpty()
-  confirmPin: string;
+  confirmPin: string = '';
 }
 
 export class UpdateEmployeeDto {

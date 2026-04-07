@@ -1,34 +1,34 @@
-import { IsString, IsNotEmpty, IsUUID } from 'class-validator';
+import { IsString, IsNotEmpty } from 'class-validator';
 
 export class RegisterDto {
   @IsString()
   @IsNotEmpty()
-  mobile: string;
+  mobile: string = '';
 
   @IsString()
   @IsNotEmpty()
-  username: string;
+  username: string = '';
 
   @IsString()
   @IsNotEmpty()
-  shopId: string;
+  shopId: string = '';
 }
 
 export class VerifyOtpDto {
   @IsString()
   @IsNotEmpty()
-  mobile: string;
+  mobile: string = '';
 
   @IsString()
   @IsNotEmpty()
-  otp: string;
+  otp: string = '';
 }
 
 export class ToggleActivationDto {
   @IsString()
   @IsNotEmpty()
-  id: string;
+  id: string = '';
 
   @IsNotEmpty()
-  status: boolean;
+  status: boolean = true;
 }

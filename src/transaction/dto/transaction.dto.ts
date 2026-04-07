@@ -12,7 +12,8 @@ import { TransactionType } from '../schemas/transaction.schema';
 export class CreateTransactionDto {
   @IsEnum(TransactionType)
   @IsNotEmpty()
-  type: TransactionType;
+  @IsOptional()
+  type?: TransactionType;
 
   @IsString()
   @IsOptional()
@@ -21,15 +22,16 @@ export class CreateTransactionDto {
   @IsNumber()
   @IsPositive()
   @IsNotEmpty()
-  amount: number;
+  amount: number = 0;
 }
 
 export class DashboardTransactionDto {
   @IsString()
   @IsNotEmpty()
-  shopId: string;
+  @IsOptional()
+  shopId?: string;
 
   @IsDateString()
   @IsNotEmpty()
-  date: string;
+  date: string = '';
 }

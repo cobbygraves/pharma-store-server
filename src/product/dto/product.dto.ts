@@ -9,26 +9,26 @@ import {
 export class CreateProductDto {
   @IsString()
   @IsNotEmpty()
-  name: string;
+  name: string = '';
 
   @IsNumber()
   @IsPositive()
   @IsNotEmpty()
-  quantity: number;
+  quantity: number = 0;
 
   @IsNumber()
   @IsPositive()
   @IsNotEmpty()
-  costPrice: number;
+  costPrice: number = 0;
 
   @IsNumber()
   @IsPositive()
   @IsNotEmpty()
-  sellingPrice: number;
+  sellingPrice: number = 0;
 
   @IsString()
   @IsNotEmpty()
-  shopId: string;
+  shopId: string = '';
 }
 
 export class UpdateProductDto {

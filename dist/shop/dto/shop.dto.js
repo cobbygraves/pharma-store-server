@@ -12,8 +12,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateShopDto = exports.CreateShopDto = void 0;
 const class_validator_1 = require("class-validator");
 class CreateShopDto {
-    name;
-    location;
+    name = '';
+    location = '';
 }
 exports.CreateShopDto = CreateShopDto;
 __decorate([
