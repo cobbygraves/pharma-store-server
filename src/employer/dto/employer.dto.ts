@@ -1,15 +1,5 @@
-import { IsString, IsNotEmpty, MinLength, maxLength } from 'class-validator';
-
-export class LoginDto {
-  @IsString()
-  @IsNotEmpty()
-  mobile: string = '';
-
-  @IsString()
-  @IsNotEmpty()
-  pin: string = '';
-}
-
+import { IsString, IsNotEmpty, MinLength } from 'class-validator';
+import { PartialType, PickType } from '@nestjs/mapped-types';
 export class RegisterDto {
   @IsString()
   @IsNotEmpty()
@@ -29,11 +19,16 @@ export class RegisterDto {
   confirmPin: string = '';
 }
 
-export class RequestPinResetDto {
-  @IsString()
-  @IsNotEmpty()
-  mobile: string = '';
-}
+export class LoginDto extends PickType(RegisterDto, [
+  'mobile',
+  'pin',
+] as const) {}
+
+export class RequestPinResetDto extends PickType(RegisterDto, [
+  'mobile',
+] as const) {}
+
+export class VerifyOtpDto extends PickType(RegisterDto, ['mobile'] as const) {}
 
 export class ResetPinDto {
   @IsString()

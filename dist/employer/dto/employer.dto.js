@@ -9,23 +9,9 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UpdateEmployeeDto = exports.ResetPinDto = exports.RequestPinResetDto = exports.RegisterDto = exports.LoginDto = void 0;
+exports.UpdateEmployeeDto = exports.ResetPinDto = exports.VerifyOtpDto = exports.RequestPinResetDto = exports.LoginDto = exports.RegisterDto = void 0;
 const class_validator_1 = require("class-validator");
-class LoginDto {
-    mobile = '';
-    pin = '';
-}
-exports.LoginDto = LoginDto;
-__decorate([
-    (0, class_validator_1.IsString)(),
-    (0, class_validator_1.IsNotEmpty)(),
-    __metadata("design:type", String)
-], LoginDto.prototype, "mobile", void 0);
-__decorate([
-    (0, class_validator_1.IsString)(),
-    (0, class_validator_1.IsNotEmpty)(),
-    __metadata("design:type", String)
-], LoginDto.prototype, "pin", void 0);
+const mapped_types_1 = require("@nestjs/mapped-types");
 class RegisterDto {
     mobile = '';
     username = '';
@@ -54,15 +40,20 @@ __decorate([
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], RegisterDto.prototype, "confirmPin", void 0);
-class RequestPinResetDto {
-    mobile = '';
+class LoginDto extends (0, mapped_types_1.PickType)(RegisterDto, [
+    'mobile',
+    'pin',
+]) {
+}
+exports.LoginDto = LoginDto;
+class RequestPinResetDto extends (0, mapped_types_1.PickType)(RegisterDto, [
+    'mobile',
+]) {
 }
 exports.RequestPinResetDto = RequestPinResetDto;
-__decorate([
-    (0, class_validator_1.IsString)(),
-    (0, class_validator_1.IsNotEmpty)(),
-    __metadata("design:type", String)
-], RequestPinResetDto.prototype, "mobile", void 0);
+class VerifyOtpDto extends (0, mapped_types_1.PickType)(RegisterDto, ['mobile']) {
+}
+exports.VerifyOtpDto = VerifyOtpDto;
 class ResetPinDto {
     mobile = '';
     otp = '';

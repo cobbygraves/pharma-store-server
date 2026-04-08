@@ -11,6 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UpdateShopDto = exports.CreateShopDto = void 0;
 const class_validator_1 = require("class-validator");
+const mapped_types_1 = require("@nestjs/mapped-types");
 class CreateShopDto {
     name = '';
     location = '';
@@ -26,22 +27,10 @@ __decorate([
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateShopDto.prototype, "location", void 0);
-class UpdateShopDto {
-    name;
-    location;
+class UpdateShopDto extends (0, mapped_types_1.PartialType)(CreateShopDto) {
     currentSales;
 }
 exports.UpdateShopDto = UpdateShopDto;
-__decorate([
-    (0, class_validator_1.IsString)(),
-    (0, class_validator_1.IsOptional)(),
-    __metadata("design:type", String)
-], UpdateShopDto.prototype, "name", void 0);
-__decorate([
-    (0, class_validator_1.IsString)(),
-    (0, class_validator_1.IsOptional)(),
-    __metadata("design:type", String)
-], UpdateShopDto.prototype, "location", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsOptional)(),
