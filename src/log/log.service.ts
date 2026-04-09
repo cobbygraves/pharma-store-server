@@ -38,7 +38,7 @@ export class LogService {
       filter.type = type;
     }
 
-    if (performerName && performerName.trim()) {
+    if (performerName !== 'undefined' && performerName?.trim()) {
       filter.performerName = { $regex: performerName, $options: 'i' };
     }
 
