@@ -44,7 +44,7 @@ let LogService = class LogService {
         if (type !== 'undefined') {
             filter.type = type;
         }
-        if (performerName && performerName.trim()) {
+        if (performerName !== 'undefined' && performerName?.trim()) {
             filter.performerName = { $regex: performerName, $options: 'i' };
         }
         if (startDate && startDate.trim()) {
