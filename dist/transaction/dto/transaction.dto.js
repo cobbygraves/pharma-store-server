@@ -15,12 +15,13 @@ const transaction_schema_1 = require("../schemas/transaction.schema");
 class CreateTransactionDto {
     type;
     description;
-    amount;
+    amount = 0;
 }
 exports.CreateTransactionDto = CreateTransactionDto;
 __decorate([
     (0, class_validator_1.IsEnum)(transaction_schema_1.TransactionType),
     (0, class_validator_1.IsNotEmpty)(),
+    (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], CreateTransactionDto.prototype, "type", void 0);
 __decorate([
@@ -36,12 +37,13 @@ __decorate([
 ], CreateTransactionDto.prototype, "amount", void 0);
 class DashboardTransactionDto {
     shopId;
-    date;
+    date = '';
 }
 exports.DashboardTransactionDto = DashboardTransactionDto;
 __decorate([
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
+    (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], DashboardTransactionDto.prototype, "shopId", void 0);
 __decorate([

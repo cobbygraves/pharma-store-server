@@ -12,7 +12,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.LoginResponseDto = exports.LoginDto = void 0;
 const class_validator_1 = require("class-validator");
 class LoginDto {
-    mobile;
+    mobile = '';
 }
 exports.LoginDto = LoginDto;
 __decorate([
@@ -21,14 +21,14 @@ __decorate([
     __metadata("design:type", String)
 ], LoginDto.prototype, "mobile", void 0);
 class LoginResponseDto {
-    id;
-    mobile;
-    employerId;
-    shopId;
-    isActive;
-    username;
-    email;
-    role;
-    message;
+    id = '';
+    mobile = '';
+    employerId = '';
+    shopId = '';
+    isActive = true;
+    username = '';
+    email = '';
+    role = '';
+    message = '';
 }
 exports.LoginResponseDto = LoginResponseDto;

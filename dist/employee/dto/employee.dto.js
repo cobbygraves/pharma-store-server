@@ -12,9 +12,9 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ToggleActivationDto = exports.VerifyOtpDto = exports.RegisterDto = void 0;
 const class_validator_1 = require("class-validator");
 class RegisterDto {
-    mobile;
-    username;
-    shopId;
+    mobile = '';
+    username = '';
+    shopId = '';
 }
 exports.RegisterDto = RegisterDto;
 __decorate([
@@ -33,8 +33,8 @@ __decorate([
     __metadata("design:type", String)
 ], RegisterDto.prototype, "shopId", void 0);
 class VerifyOtpDto {
-    mobile;
-    otp;
+    mobile = '';
+    otp = '';
 }
 exports.VerifyOtpDto = VerifyOtpDto;
 __decorate([
@@ -48,8 +48,8 @@ __decorate([
     __metadata("design:type", String)
 ], VerifyOtpDto.prototype, "otp", void 0);
 class ToggleActivationDto {
-    id;
-    status;
+    id = '';
+    status = true;
 }
 exports.ToggleActivationDto = ToggleActivationDto;
 __decorate([

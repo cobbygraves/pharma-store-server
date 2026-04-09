@@ -1,24 +1,17 @@
 import { IsString, IsNotEmpty, IsOptional } from 'class-validator';
+import { PartialType, PickType } from '@nestjs/mapped-types';
 
 export class CreateShopDto {
   @IsString()
   @IsNotEmpty()
-  name: string;
+  name: string = '';
 
   @IsString()
   @IsNotEmpty()
-  location: string;
+  location: string = '';
 }
 
-export class UpdateShopDto {
-  @IsString()
-  @IsOptional()
-  name?: string;
-
-  @IsString()
-  @IsOptional()
-  location?: string;
-
+export class UpdateShopDto extends PartialType(CreateShopDto) {
   @IsString()
   @IsOptional()
   currentSales?: string;

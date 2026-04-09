@@ -11,19 +11,19 @@ import { LogType } from '../schemas/log.schema';
 export class CreateLogDto {
   @IsEnum(LogType)
   @IsNotEmpty()
-  type: LogType | string;
+  type: LogType | string = 'SALE';
 
   @IsString()
   @IsNotEmpty()
-  productName: string;
+  productName: string = '';
 
   @IsString()
   @IsNotEmpty()
-  performerName: string;
+  performerName: string = '';
 
   @IsString()
   @IsNotEmpty()
-  shopId: string;
+  shopId: string = '';
 
   @IsNumber()
   @IsOptional()

@@ -1,57 +1,52 @@
-import { IsString, IsNotEmpty, MinLength, Matches } from 'class-validator';
-
-export class LoginDto {
-  @IsString()
-  @IsNotEmpty()
-  mobile: string;
-
-  @IsString()
-  @IsNotEmpty()
-  pin: string;
-}
-
+import { IsString, IsNotEmpty, MinLength } from 'class-validator';
+import { PartialType, PickType } from '@nestjs/mapped-types';
 export class RegisterDto {
   @IsString()
   @IsNotEmpty()
-  mobile: string;
+  mobile: string = '';
 
   @IsString()
   @IsNotEmpty()
-  username: string;
+  username: string = '';
 
   @IsString()
   @IsNotEmpty()
   @MinLength(4)
-  pin: string;
+  pin: string = '';
 
   @IsString()
   @IsNotEmpty()
-  confirmPin: string;
+  confirmPin: string = '';
 }
 
-export class RequestPinResetDto {
-  @IsString()
-  @IsNotEmpty()
-  mobile: string;
-}
+export class LoginDto extends PickType(RegisterDto, [
+  'mobile',
+  'pin',
+] as const) {}
+
+export class RequestPinResetDto extends PickType(RegisterDto, [
+  'mobile',
+] as const) {}
+
+export class VerifyOtpDto extends PickType(RegisterDto, ['mobile'] as const) {}
 
 export class ResetPinDto {
   @IsString()
   @IsNotEmpty()
-  mobile: string;
+  mobile: string = '';
 
   @IsString()
   @IsNotEmpty()
-  otp: string;
+  otp: string = '';
 
   @IsString()
   @IsNotEmpty()
   @MinLength(4)
-  newPin: string;
+  newPin: string = '';
 
   @IsString()
   @IsNotEmpty()
-  confirmPin: string;
+  confirmPin: string = '';
 }
 
 export class UpdateEmployeeDto {

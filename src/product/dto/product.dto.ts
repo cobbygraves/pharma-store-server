@@ -1,57 +1,29 @@
-import {
-  IsString,
-  IsNotEmpty,
-  IsNumber,
-  IsPositive,
-  IsOptional,
-} from 'class-validator';
+import { IsString, IsNotEmpty, IsNumber, IsPositive } from 'class-validator';
+import { PartialType } from '@nestjs/mapped-types';
 
 export class CreateProductDto {
   @IsString()
   @IsNotEmpty()
-  name: string;
+  name: string = '';
 
   @IsNumber()
   @IsPositive()
   @IsNotEmpty()
-  quantity: number;
+  quantity: number = 0;
 
   @IsNumber()
   @IsPositive()
   @IsNotEmpty()
-  costPrice: number;
+  costPrice: number = 0;
 
   @IsNumber()
   @IsPositive()
   @IsNotEmpty()
-  sellingPrice: number;
+  sellingPrice: number = 0;
 
   @IsString()
   @IsNotEmpty()
-  shopId: string;
+  shopId: string = '';
 }
 
-export class UpdateProductDto {
-  @IsString()
-  @IsOptional()
-  name?: string;
-
-  @IsNumber()
-  @IsPositive()
-  @IsOptional()
-  quantity?: number;
-
-  @IsNumber()
-  @IsPositive()
-  @IsOptional()
-  costPrice?: number;
-
-  @IsNumber()
-  @IsPositive()
-  @IsOptional()
-  sellingPrice?: number;
-
-  @IsString()
-  @IsOptional()
-  shopId?: string;
-}
+export class UpdateProductDto extends PartialType(CreateProductDto) {}
