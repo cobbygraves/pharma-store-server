@@ -10,19 +10,19 @@ export enum LogType {
 @Schema({ timestamps: false })
 export class Log extends Document {
   @Prop({ required: true, unique: true })
-  id: string;
+  id: string = '';
 
   @Prop({ required: true, enum: LogType })
-  type: LogType;
+  type: LogType = LogType.SALE;
 
   @Prop({ required: true })
-  productName: string;
+  productName: string = '';
 
   @Prop({ required: true })
-  performerName: string;
+  performerName: string = '';
 
   @Prop({ required: true })
-  shopId: string;
+  shopId: string = '';
 
   @Prop()
   price?: number;
@@ -40,7 +40,7 @@ export class Log extends Document {
   newPrice?: number;
 
   @Prop({ default: () => new Date() })
-  createdAt: Date;
+  createdAt: Date = new Date();
 }
 
 export const LogSchema = SchemaFactory.createForClass(Log);
