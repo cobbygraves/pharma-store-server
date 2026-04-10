@@ -37,6 +37,9 @@ export class Employee extends Document {
 
 export const EmployeeSchema = SchemaFactory.createForClass(Employee);
 
+// Remove compound indexes to allow null values
+EmployeeSchema.index({ shopId: 1 }, { sparse: true });
+
 // Add virtuals
 EmployeeSchema.virtual('employer', {
   ref: 'Employer',
@@ -45,7 +48,7 @@ EmployeeSchema.virtual('employer', {
   justOne: true,
 });
 
-// Middleware to auto-embed shopName
+// Middleware to auto-embed shop data
 EmployeeSchema.pre('save', async function () {
   const employee = this as Employee;
   if (employee.shopId && !employee.shop) {

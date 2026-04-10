@@ -70,6 +70,7 @@ exports.Employee = Employee = __decorate([
     (0, mongoose_1.Schema)({ timestamps: false, toJSON: { virtuals: true } })
 ], Employee);
 exports.EmployeeSchema = mongoose_1.SchemaFactory.createForClass(Employee);
+exports.EmployeeSchema.index({ shopId: 1 }, { sparse: true });
 exports.EmployeeSchema.virtual('employer', {
     ref: 'Employer',
     localField: 'employerId',

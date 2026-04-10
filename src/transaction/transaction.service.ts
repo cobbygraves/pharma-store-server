@@ -78,6 +78,7 @@ export class TransactionService {
 
   async getDashboardTransactions(dashboardDto: DashboardTransactionDto) {
     const { shopId, date } = dashboardDto;
+    let transactions: Transaction[] = [];
 
     const targetDate = new Date(date);
     if (isNaN(targetDate.getTime())) {
@@ -98,14 +99,22 @@ export class TransactionService {
       59,
       999,
     );
-
-    const transactions = await this.transactionModel
-      .find({
-        shopId,
-        createdAt: { $gte: startOfMonth, $lte: endOfMonth },
-      })
-      .sort({ createdAt: -1 })
-      .lean();
+    if (shopId) {
+      transactions = await this.transactionModel
+        .find({
+          shopId,
+          createdAt: { $gte: startOfMonth, $lte: endOfMonth },
+        })
+        .sort({ createdAt: -1 })
+        .lean();
+    } else {
+      transactions = await this.transactionModel
+        .find({
+          createdAt: { $gte: startOfMonth, $lte: endOfMonth },
+        })
+        .sort({ createdAt: -1 })
+        .lean();
+    }
 
     let totalIncome = 0;
     let totalExpense = 0;
