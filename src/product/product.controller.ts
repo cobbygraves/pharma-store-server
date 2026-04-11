@@ -5,6 +5,7 @@ import {
   Put,
   Body,
   Param,
+  Query,
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
@@ -25,6 +26,15 @@ export class ProductController {
   @HttpCode(HttpStatus.OK)
   async getProducts(@Param('shopId') shopId: string) {
     return this.productService.getProducts(shopId);
+  }
+
+  @Get('search/:shopId')
+  @HttpCode(HttpStatus.OK)
+  async searchProducts(
+    @Param('shopId') shopId: string,
+    @Query('q') searchTerm: string,
+  ) {
+    return this.productService.searchProducts(searchTerm, shopId);
   }
 
   @Get(':id')

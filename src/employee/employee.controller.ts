@@ -12,7 +12,8 @@ import {
 import type { Response, Request } from 'express';
 import { ConfigService } from '@nestjs/config';
 import { EmployeeService } from './employee.service';
-import { JwtAuthGuard } from '../authentication/guards/jwt.guard';
+// import { JwtAuthGuard } from '../authentication/guards/jwt.guard';
+import { EmployeeStatusGuard } from '../authentication/guards/employee-status.guard';
 import { LoginDto } from './dto/login.dto';
 import {
   RegisterDto,
@@ -38,7 +39,7 @@ export class EmployeeController {
   }
 
   @Post('register')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(EmployeeStatusGuard)
   @HttpCode(HttpStatus.CREATED)
   async register(@Body() registerDto: RegisterDto, @Req() req: Request) {
     const user = req.user as any;
@@ -75,14 +76,14 @@ export class EmployeeController {
   }
 
   @Post('toggle-status')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(EmployeeStatusGuard)
   @HttpCode(HttpStatus.OK)
   async toggleActivation(@Body() toggleDto: ToggleActivationDto) {
     return this.employeeService.toggleActivation(toggleDto);
   }
 
   @Post('logout')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(EmployeeStatusGuard)
   @HttpCode(HttpStatus.OK)
   async logout(@Res() res: Response) {
     res.clearCookie('accessToken', { path: '/' });
@@ -91,6 +92,7 @@ export class EmployeeController {
   }
 
   @Post('refresh')
+  @UseGuards(EmployeeStatusGuard)
   @HttpCode(HttpStatus.OK)
   async refresh(@Req() req: Request, @Res() res: Response) {
     const cookies = req.cookies;

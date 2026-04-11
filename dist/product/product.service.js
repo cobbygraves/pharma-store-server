@@ -42,6 +42,18 @@ let ProductService = class ProductService {
             data: products,
         };
     }
+    async searchProducts(searchTerm, shopId) {
+        const products = await this.productModel
+            .find({
+            shopId,
+            name: { $regex: searchTerm, $options: 'i' },
+        })
+            .sort({ name: 1 });
+        return {
+            message: 'Products searched successfully',
+            data: products,
+        };
+    }
     async getProduct(id) {
         const product = await this.productModel.findOne({ id });
         if (!product) {
