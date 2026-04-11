@@ -16,6 +16,7 @@ const employer_schema_1 = require("../employer/schemas/employer.schema");
 const employee_otp_schema_1 = require("./schemas/employee-otp.schema");
 const shop_schema_1 = require("../shop/schemas/shop.schema");
 const auth_module_1 = require("../authentication/auth/auth.module");
+const employee_status_guard_1 = require("../authentication/guards/employee-status.guard");
 let EmployeeModule = class EmployeeModule {
 };
 exports.EmployeeModule = EmployeeModule;
@@ -30,7 +31,7 @@ exports.EmployeeModule = EmployeeModule = __decorate([
             ]),
             auth_module_1.AuthModule,
         ],
-        providers: [employee_service_1.EmployeeService],
+        providers: [employee_service_1.EmployeeService, employee_status_guard_1.EmployeeStatusGuard],
         controllers: [employee_controller_1.EmployeeController],
         exports: [employee_service_1.EmployeeService],
     })

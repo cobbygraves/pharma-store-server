@@ -35,6 +35,20 @@ export class ProductService {
     };
   }
 
+  async searchProducts(searchTerm: string, shopId: string) {
+    const products = await this.productModel
+      .find({
+        shopId,
+        name: { $regex: searchTerm, $options: 'i' },
+      })
+      .sort({ name: 1 });
+
+    return {
+      message: 'Products searched successfully',
+      data: products,
+    };
+  }
+
   async getProduct(id: string) {
     const product = await this.productModel.findOne({ id });
 

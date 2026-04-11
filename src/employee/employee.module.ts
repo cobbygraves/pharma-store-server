@@ -7,6 +7,7 @@ import { Employer, EmployerSchema } from '../employer/schemas/employer.schema';
 import { EmployeeOtp, EmployeeOtpSchema } from './schemas/employee-otp.schema';
 import { ShopSchema, Shop } from '../shop/schemas/shop.schema';
 import { AuthModule } from '../authentication/auth/auth.module';
+import { EmployeeStatusGuard } from '../authentication/guards/employee-status.guard';
 
 @Module({
   imports: [
@@ -18,7 +19,7 @@ import { AuthModule } from '../authentication/auth/auth.module';
     ]),
     AuthModule,
   ],
-  providers: [EmployeeService],
+  providers: [EmployeeService, EmployeeStatusGuard],
   controllers: [EmployeeController],
   exports: [EmployeeService],
 })
