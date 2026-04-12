@@ -13,10 +13,10 @@ exports.LogFilterDto = exports.CreateLogDto = void 0;
 const class_validator_1 = require("class-validator");
 const log_schema_1 = require("../schemas/log.schema");
 class CreateLogDto {
-    type;
-    productName;
-    performerName;
-    shopId;
+    type = 'SALE';
+    productName = '';
+    performerName = '';
+    shopId = '';
     price;
     oldQuantity;
     newQuantity;

@@ -33,6 +33,6 @@ exports.EmployeeModule = EmployeeModule = __decorate([
         ],
         providers: [employee_service_1.EmployeeService, employee_status_guard_1.EmployeeStatusGuard],
         controllers: [employee_controller_1.EmployeeController],
-        exports: [employee_service_1.EmployeeService],
+        exports: [employee_service_1.EmployeeService, employee_status_guard_1.EmployeeStatusGuard, mongoose_1.MongooseModule],
     })
 ], EmployeeModule);

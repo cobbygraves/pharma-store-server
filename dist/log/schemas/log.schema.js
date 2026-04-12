@@ -19,17 +19,17 @@ var LogType;
     LogType["SALE"] = "SALE";
 })(LogType || (exports.LogType = LogType = {}));
 let Log = class Log extends mongoose_2.Document {
-    id;
-    type;
-    productName;
-    performerName;
-    shopId;
+    id = '';
+    type = LogType.SALE;
+    productName = '';
+    performerName = '';
+    shopId = '';
     price;
     oldQuantity;
     newQuantity;
     oldPrice;
     newPrice;
-    createdAt;
+    createdAt = new Date();
 };
 exports.Log = Log;
 __decorate([

@@ -17,6 +17,7 @@ const common_1 = require("@nestjs/common");
 const transaction_service_1 = require("./transaction.service");
 const jwt_guard_1 = require("../authentication/guards/jwt.guard");
 const transaction_dto_1 = require("./dto/transaction.dto");
+const employee_status_guard_1 = require("../authentication/guards/employee-status.guard");
 let TransactionController = class TransactionController {
     transactionService;
     constructor(transactionService) {
@@ -71,6 +72,7 @@ __decorate([
 __decorate([
     (0, common_1.Post)(),
     (0, common_1.UseGuards)(jwt_guard_1.JwtAuthGuard),
+    (0, common_1.UseGuards)(employee_status_guard_1.EmployeeStatusGuard),
     (0, common_1.HttpCode)(201),
     __param(0, (0, common_1.Body)()),
     __param(1, (0, common_1.Req)()),

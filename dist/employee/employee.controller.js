@@ -16,7 +16,6 @@ exports.EmployeeController = void 0;
 const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 const employee_service_1 = require("./employee.service");
-const employee_status_guard_1 = require("../authentication/guards/employee-status.guard");
 const login_dto_1 = require("./dto/login.dto");
 const employee_dto_1 = require("./dto/employee.dto");
 let EmployeeController = class EmployeeController {
@@ -95,7 +94,6 @@ __decorate([
 ], EmployeeController.prototype, "login", null);
 __decorate([
     (0, common_1.Post)('register'),
-    (0, common_1.UseGuards)(employee_status_guard_1.EmployeeStatusGuard),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     __param(0, (0, common_1.Body)()),
     __param(1, (0, common_1.Req)()),
@@ -114,7 +112,6 @@ __decorate([
 ], EmployeeController.prototype, "verifyEmployee", null);
 __decorate([
     (0, common_1.Post)('toggle-status'),
-    (0, common_1.UseGuards)(employee_status_guard_1.EmployeeStatusGuard),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
@@ -123,7 +120,6 @@ __decorate([
 ], EmployeeController.prototype, "toggleActivation", null);
 __decorate([
     (0, common_1.Post)('logout'),
-    (0, common_1.UseGuards)(employee_status_guard_1.EmployeeStatusGuard),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Res)()),
     __metadata("design:type", Function),
@@ -132,7 +128,6 @@ __decorate([
 ], EmployeeController.prototype, "logout", null);
 __decorate([
     (0, common_1.Post)('refresh'),
-    (0, common_1.UseGuards)(employee_status_guard_1.EmployeeStatusGuard),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Req)()),
     __param(1, (0, common_1.Res)()),

@@ -12,6 +12,8 @@ const mongoose_1 = require("@nestjs/mongoose");
 const product_service_1 = require("./product.service");
 const product_controller_1 = require("./product.controller");
 const product_schema_1 = require("./schemas/product.schema");
+const auth_module_1 = require("../authentication/auth/auth.module");
+const employee_module_1 = require("../employee/employee.module");
 let ProductModule = class ProductModule {
 };
 exports.ProductModule = ProductModule;
@@ -19,6 +21,8 @@ exports.ProductModule = ProductModule = __decorate([
     (0, common_1.Module)({
         imports: [
             mongoose_1.MongooseModule.forFeature([{ name: product_schema_1.Product.name, schema: product_schema_1.ProductSchema }]),
+            auth_module_1.AuthModule,
+            employee_module_1.EmployeeModule,
         ],
         providers: [product_service_1.ProductService],
         controllers: [product_controller_1.ProductController],

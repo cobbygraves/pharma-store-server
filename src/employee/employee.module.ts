@@ -21,6 +21,6 @@ import { EmployeeStatusGuard } from '../authentication/guards/employee-status.gu
   ],
   providers: [EmployeeService, EmployeeStatusGuard],
   controllers: [EmployeeController],
-  exports: [EmployeeService],
+  exports: [EmployeeService, EmployeeStatusGuard, MongooseModule],
 })
 export class EmployeeModule {}
