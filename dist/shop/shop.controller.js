@@ -17,6 +17,7 @@ const common_1 = require("@nestjs/common");
 const shop_service_1 = require("./shop.service");
 const jwt_guard_1 = require("../authentication/guards/jwt.guard");
 const shop_dto_1 = require("./dto/shop.dto");
+const employee_status_guard_1 = require("../authentication/guards/employee-status.guard");
 let ShopController = class ShopController {
     shopService;
     constructor(shopService) {
@@ -70,6 +71,7 @@ __decorate([
 __decorate([
     (0, common_1.Put)(':id'),
     (0, common_1.UseGuards)(jwt_guard_1.JwtAuthGuard),
+    (0, common_1.UseGuards)(employee_status_guard_1.EmployeeStatusGuard),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),

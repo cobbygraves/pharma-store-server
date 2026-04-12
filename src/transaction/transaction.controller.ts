@@ -16,6 +16,7 @@ import {
   CreateTransactionDto,
   DashboardTransactionDto,
 } from './dto/transaction.dto';
+import { EmployeeStatusGuard } from '../authentication/guards/employee-status.guard';
 
 @Controller('transaction')
 export class TransactionController {
@@ -36,6 +37,7 @@ export class TransactionController {
 
   @Post()
   @UseGuards(JwtAuthGuard)
+  @UseGuards(EmployeeStatusGuard)
   @HttpCode(201)
   async createTransaction(
     @Body() createTransactionDto: CreateTransactionDto,

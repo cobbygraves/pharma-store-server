@@ -16,6 +16,7 @@ exports.ProductController = void 0;
 const common_1 = require("@nestjs/common");
 const product_service_1 = require("./product.service");
 const product_dto_1 = require("./dto/product.dto");
+const employee_status_guard_1 = require("../authentication/guards/employee-status.guard");
 let ProductController = class ProductController {
     productService;
     constructor(productService) {
@@ -40,6 +41,7 @@ let ProductController = class ProductController {
 exports.ProductController = ProductController;
 __decorate([
     (0, common_1.Post)(),
+    (0, common_1.UseGuards)(employee_status_guard_1.EmployeeStatusGuard),
     (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
@@ -48,6 +50,7 @@ __decorate([
 ], ProductController.prototype, "createProduct", null);
 __decorate([
     (0, common_1.Get)('shop/:shopId'),
+    (0, common_1.UseGuards)(employee_status_guard_1.EmployeeStatusGuard),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('shopId')),
     __metadata("design:type", Function),
@@ -56,6 +59,7 @@ __decorate([
 ], ProductController.prototype, "getProducts", null);
 __decorate([
     (0, common_1.Get)('search/:shopId'),
+    (0, common_1.UseGuards)(employee_status_guard_1.EmployeeStatusGuard),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('shopId')),
     __param(1, (0, common_1.Query)('q')),
@@ -65,6 +69,7 @@ __decorate([
 ], ProductController.prototype, "searchProducts", null);
 __decorate([
     (0, common_1.Get)(':id'),
+    (0, common_1.UseGuards)(employee_status_guard_1.EmployeeStatusGuard),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
@@ -73,6 +78,7 @@ __decorate([
 ], ProductController.prototype, "getProduct", null);
 __decorate([
     (0, common_1.Put)(':id'),
+    (0, common_1.UseGuards)(employee_status_guard_1.EmployeeStatusGuard),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),

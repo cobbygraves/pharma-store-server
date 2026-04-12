@@ -15,6 +15,7 @@ import type { Request } from 'express';
 import { ShopService } from './shop.service';
 import { JwtAuthGuard } from '../authentication/guards/jwt.guard';
 import { CreateShopDto, UpdateShopDto } from './dto/shop.dto';
+import { EmployeeStatusGuard } from '../authentication/guards/employee-status.guard';
 
 @Controller('shop')
 export class ShopController {
@@ -45,6 +46,7 @@ export class ShopController {
 
   @Put(':id')
   @UseGuards(JwtAuthGuard)
+  @UseGuards(EmployeeStatusGuard)
   @HttpCode(HttpStatus.OK)
   async updateShop(
     @Param('id') id: string,
