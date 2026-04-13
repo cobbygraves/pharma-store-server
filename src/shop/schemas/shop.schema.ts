@@ -18,6 +18,9 @@ export class Shop extends Document {
   @Prop({ default: '0' })
   currentSales: string = '0';
 
+  @Prop({ default: true })
+  isSalesOpen: boolean = false;
+
   @Prop({ default: () => new Date() })
   createdAt?: Date;
 }

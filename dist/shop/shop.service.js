@@ -58,15 +58,22 @@ let ShopService = class ShopService {
         };
     }
     async updateShop(id, updateShopDto) {
-        const shop = await this.shopModel.findOneAndUpdate({ id }, updateShopDto, {
-            new: true,
-        });
+        const shop = await this.shopModel.findOne({ id });
+        let updatedSales = '';
         if (!shop) {
             throw new common_1.NotFoundException('Shop not found');
         }
+        if (updateShopDto.paymentAmount) {
+            updatedSales = (parseFloat(shop.currentSales) + parseFloat(updateShopDto.paymentAmount)).toString();
+            updateShopDto.currentSales = updatedSales;
+        }
+        else {
+            updateShopDto.currentSales = '0';
+        }
+        const updatedShop = await this.shopModel.findOneAndUpdate({ id }, updateShopDto, { new: true });
         return {
             message: 'Shop updated successfully',
-            data: shop,
+            data: updatedShop,
         };
     }
 };
