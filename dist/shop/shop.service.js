@@ -17,6 +17,7 @@ const common_1 = require("@nestjs/common");
 const mongoose_1 = require("@nestjs/mongoose");
 const mongoose_2 = require("mongoose");
 const uuid_1 = require("uuid");
+const schedule_1 = require("@nestjs/schedule");
 const shop_schema_1 = require("./schemas/shop.schema");
 let ShopService = class ShopService {
     shopModel;
@@ -76,8 +77,27 @@ let ShopService = class ShopService {
             data: updatedShop,
         };
     }
+    async resetDailySales() {
+        console.log('Running daily sales reset at noon and midnight...');
+        try {
+            await this.shopModel.updateMany({}, {
+                currentSales: '0',
+                isSalesOpen: false,
+            });
+            console.log('Daily sales reset completed successfully');
+        }
+        catch (error) {
+            console.error('Error resetting daily sales:', error);
+        }
+    }
 };
 exports.ShopService = ShopService;
+__decorate([
+    (0, schedule_1.Cron)('0 0 0,12 * * *'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], ShopService.prototype, "resetDailySales", null);
 exports.ShopService = ShopService = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, mongoose_1.InjectModel)(shop_schema_1.Shop.name)),

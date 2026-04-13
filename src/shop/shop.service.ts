@@ -6,6 +6,7 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { v4 as uuidv4 } from 'uuid';
+import { Cron } from '@nestjs/schedule';
 import { Shop } from './schemas/shop.schema';
 import { CreateShopDto, UpdateShopDto } from './dto/shop.dto';
 
@@ -82,5 +83,22 @@ export class ShopService {
       message: 'Shop updated successfully',
       data: updatedShop,
     };
+  }
+
+  @Cron('0 0 0,12 * * *')
+  async resetDailySales() {
+    console.log('Running daily sales reset at noon and midnight...');
+    try {
+      await this.shopModel.updateMany(
+        {},
+        {
+          currentSales: '0',
+          isSalesOpen: false,
+        },
+      );
+      console.log('Daily sales reset completed successfully');
+    } catch (error) {
+      console.error('Error resetting daily sales:', error);
+    }
   }
 }
