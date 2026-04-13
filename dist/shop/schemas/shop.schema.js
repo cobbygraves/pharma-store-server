@@ -18,6 +18,7 @@ let Shop = class Shop extends mongoose_2.Document {
     name = '';
     location = '';
     currentSales = '0';
+    isSalesOpen = false;
     createdAt;
 };
 exports.Shop = Shop;
@@ -41,6 +42,10 @@ __decorate([
     (0, mongoose_1.Prop)({ default: '0' }),
     __metadata("design:type", String)
 ], Shop.prototype, "currentSales", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ default: true }),
+    __metadata("design:type", Boolean)
+], Shop.prototype, "isSalesOpen", void 0);
 __decorate([
     (0, mongoose_1.Prop)({ default: () => new Date() }),
     __metadata("design:type", Date)
