@@ -20,12 +20,36 @@ const uuid_1 = require("uuid");
 const schedule_1 = require("@nestjs/schedule");
 const shop_schema_1 = require("./schemas/shop.schema");
 const transaction_schema_1 = require("../transaction/schemas/transaction.schema");
+const employee_schema_1 = require("../employee/schemas/employee.schema");
 let ShopService = class ShopService {
     shopModel;
     transactionModel;
-    constructor(shopModel, transactionModel) {
+    employeeModel;
+    systemEmployeeId = null;
+    constructor(shopModel, transactionModel, employeeModel) {
         this.shopModel = shopModel;
         this.transactionModel = transactionModel;
+        this.employeeModel = employeeModel;
+    }
+    async getOrCreateSystemEmployee() {
+        if (this.systemEmployeeId) {
+            return this.systemEmployeeId;
+        }
+        let systemEmployee = await this.employeeModel.findOne({
+            username: 'SYSTEM',
+        });
+        if (!systemEmployee) {
+            systemEmployee = await this.employeeModel.create({
+                id: (0, uuid_1.v4)(),
+                username: 'SYSTEM',
+                mobile: 'system@automated',
+                role: 'SYSTEM',
+                isActive: true,
+            });
+            console.log('System employee created for automated transactions');
+        }
+        this.systemEmployeeId = systemEmployee.id;
+        return systemEmployee.id;
     }
     async createShop(createShopDto, employerId) {
         const newShop = new this.shopModel({
@@ -81,8 +105,15 @@ let ShopService = class ShopService {
         };
     }
     async resetDailySales() {
-        console.log('Running daily sales reset at noon...');
+        console.log('Running daily sales reset at 11:30pm...');
         try {
+            const systemEmployeeId = await this.getOrCreateSystemEmployee();
+            const systemEmployee = await this.employeeModel.findOne({
+                id: systemEmployeeId,
+            });
+            if (!systemEmployee || !systemEmployee.isActive) {
+                throw new Error('System employee is not active');
+            }
             const shopsWithSales = await this.shopModel.find({
                 currentSales: { $gt: '0' },
             });
@@ -94,9 +125,9 @@ let ShopService = class ShopService {
                         type: transaction_schema_1.TransactionType.INCOME,
                         amount: currentSalesAmount,
                         shopId: shop.id,
-                        employeeId: shop.employerId,
+                        employeeId: systemEmployeeId,
                         shop: { name: shop.name },
-                        description: '',
+                        description: `Daily sales income for ${new Date().toLocaleDateString()}`,
                     });
                     console.log(`Created transaction for shop ${shop.name} with amount ${currentSalesAmount}`);
                 }
@@ -114,7 +145,7 @@ let ShopService = class ShopService {
 };
 exports.ShopService = ShopService;
 __decorate([
-    (0, schedule_1.Cron)('0 0 12 * * *'),
+    (0, schedule_1.Cron)('0 30 23 * * *'),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)
@@ -123,6 +154,8 @@ exports.ShopService = ShopService = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, mongoose_1.InjectModel)(shop_schema_1.Shop.name)),
     __param(1, (0, mongoose_1.InjectModel)(transaction_schema_1.Transaction.name)),
+    __param(2, (0, mongoose_1.InjectModel)(employee_schema_1.Employee.name)),
     __metadata("design:paramtypes", [mongoose_2.Model,
+        mongoose_2.Model,
         mongoose_2.Model])
 ], ShopService);

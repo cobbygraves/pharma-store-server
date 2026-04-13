@@ -13,13 +13,43 @@ import {
   Transaction,
   TransactionType,
 } from '../transaction/schemas/transaction.schema';
+import { Employee } from '../employee/schemas/employee.schema';
 
 @Injectable()
 export class ShopService {
+  private systemEmployeeId: string | null = null;
+
   constructor(
     @InjectModel(Shop.name) private shopModel: Model<Shop>,
     @InjectModel(Transaction.name) private transactionModel: Model<Transaction>,
+    @InjectModel(Employee.name) private employeeModel: Model<Employee>,
   ) {}
+
+  private async getOrCreateSystemEmployee() {
+    if (this.systemEmployeeId) {
+      return this.systemEmployeeId;
+    }
+
+    // Try to find existing system employee
+    let systemEmployee = await this.employeeModel.findOne({
+      username: 'SYSTEM',
+    });
+
+    if (!systemEmployee) {
+      // Create a system employee if it doesn't exist
+      systemEmployee = await this.employeeModel.create({
+        id: uuidv4(),
+        username: 'SYSTEM',
+        mobile: 'system@automated',
+        role: 'SYSTEM',
+        isActive: true,
+      });
+      console.log('System employee created for automated transactions');
+    }
+
+    this.systemEmployeeId = systemEmployee.id;
+    return systemEmployee.id;
+  }
 
   async createShop(createShopDto: CreateShopDto, employerId: string) {
     const newShop = new this.shopModel({
@@ -92,10 +122,22 @@ export class ShopService {
     };
   }
 
-  @Cron('0 0 12 * * *')
+  @Cron('0 30 23 * * *')
   async resetDailySales() {
-    console.log('Running daily sales reset at noon...');
+    console.log('Running daily sales reset at 11:30pm...');
     try {
+      // Get or create system employee for automated transactions
+      const systemEmployeeId = await this.getOrCreateSystemEmployee();
+
+      // Verify system employee is still active
+      const systemEmployee = await this.employeeModel.findOne({
+        id: systemEmployeeId,
+      });
+
+      if (!systemEmployee || !systemEmployee.isActive) {
+        throw new Error('System employee is not active');
+      }
+
       // Get all shops with currentSales > 0
       const shopsWithSales = await this.shopModel.find({
         currentSales: { $gt: '0' },
@@ -110,9 +152,9 @@ export class ShopService {
             type: TransactionType.INCOME,
             amount: currentSalesAmount,
             shopId: shop.id,
-            employeeId: shop.employerId,
+            employeeId: systemEmployeeId,
             shop: { name: shop.name },
-            description: '',
+            description: `Daily sales income for ${new Date().toLocaleDateString()}`,
           });
           console.log(
             `Created transaction for shop ${shop.name} with amount ${currentSalesAmount}`,
