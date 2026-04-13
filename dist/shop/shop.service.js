@@ -19,10 +19,13 @@ const mongoose_2 = require("mongoose");
 const uuid_1 = require("uuid");
 const schedule_1 = require("@nestjs/schedule");
 const shop_schema_1 = require("./schemas/shop.schema");
+const transaction_schema_1 = require("../transaction/schemas/transaction.schema");
 let ShopService = class ShopService {
     shopModel;
-    constructor(shopModel) {
+    transactionModel;
+    constructor(shopModel, transactionModel) {
         this.shopModel = shopModel;
+        this.transactionModel = transactionModel;
     }
     async createShop(createShopDto, employerId) {
         const newShop = new this.shopModel({
@@ -78,8 +81,26 @@ let ShopService = class ShopService {
         };
     }
     async resetDailySales() {
-        console.log('Running daily sales reset at noon and midnight...');
+        console.log('Running daily sales reset at noon...');
         try {
+            const shopsWithSales = await this.shopModel.find({
+                currentSales: { $gt: '0' },
+            });
+            for (const shop of shopsWithSales) {
+                const currentSalesAmount = parseFloat(shop.currentSales);
+                if (currentSalesAmount > 0) {
+                    await this.transactionModel.create({
+                        id: (0, uuid_1.v4)(),
+                        type: transaction_schema_1.TransactionType.INCOME,
+                        amount: currentSalesAmount,
+                        shopId: shop.id,
+                        employeeId: shop.employerId,
+                        shop: { name: shop.name },
+                        description: '',
+                    });
+                    console.log(`Created transaction for shop ${shop.name} with amount ${currentSalesAmount}`);
+                }
+            }
             await this.shopModel.updateMany({}, {
                 currentSales: '0',
                 isSalesOpen: false,
@@ -93,7 +114,7 @@ let ShopService = class ShopService {
 };
 exports.ShopService = ShopService;
 __decorate([
-    (0, schedule_1.Cron)('0 0 0,12 * * *'),
+    (0, schedule_1.Cron)('0 0 12 * * *'),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)
@@ -101,5 +122,7 @@ __decorate([
 exports.ShopService = ShopService = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, mongoose_1.InjectModel)(shop_schema_1.Shop.name)),
-    __metadata("design:paramtypes", [mongoose_2.Model])
+    __param(1, (0, mongoose_1.InjectModel)(transaction_schema_1.Transaction.name)),
+    __metadata("design:paramtypes", [mongoose_2.Model,
+        mongoose_2.Model])
 ], ShopService);

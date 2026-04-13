@@ -9,10 +9,17 @@ import { v4 as uuidv4 } from 'uuid';
 import { Cron } from '@nestjs/schedule';
 import { Shop } from './schemas/shop.schema';
 import { CreateShopDto, UpdateShopDto } from './dto/shop.dto';
+import {
+  Transaction,
+  TransactionType,
+} from '../transaction/schemas/transaction.schema';
 
 @Injectable()
 export class ShopService {
-  constructor(@InjectModel(Shop.name) private shopModel: Model<Shop>) {}
+  constructor(
+    @InjectModel(Shop.name) private shopModel: Model<Shop>,
+    @InjectModel(Transaction.name) private transactionModel: Model<Transaction>,
+  ) {}
 
   async createShop(createShopDto: CreateShopDto, employerId: string) {
     const newShop = new this.shopModel({
@@ -85,10 +92,35 @@ export class ShopService {
     };
   }
 
-  @Cron('0 0 0,12 * * *')
+  @Cron('0 0 12 * * *')
   async resetDailySales() {
-    console.log('Running daily sales reset at noon and midnight...');
+    console.log('Running daily sales reset at noon...');
     try {
+      // Get all shops with currentSales > 0
+      const shopsWithSales = await this.shopModel.find({
+        currentSales: { $gt: '0' },
+      });
+
+      // Create transactions for shops with sales before resetting
+      for (const shop of shopsWithSales) {
+        const currentSalesAmount = parseFloat(shop.currentSales);
+        if (currentSalesAmount > 0) {
+          await this.transactionModel.create({
+            id: uuidv4(),
+            type: TransactionType.INCOME,
+            amount: currentSalesAmount,
+            shopId: shop.id,
+            employeeId: shop.employerId,
+            shop: { name: shop.name },
+            description: '',
+          });
+          console.log(
+            `Created transaction for shop ${shop.name} with amount ${currentSalesAmount}`,
+          );
+        }
+      }
+
+      // Reset all shops
       await this.shopModel.updateMany(
         {},
         {

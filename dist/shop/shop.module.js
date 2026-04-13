@@ -13,6 +13,7 @@ const shop_service_1 = require("./shop.service");
 const shop_controller_1 = require("./shop.controller");
 const shop_schema_1 = require("./schemas/shop.schema");
 const employee_schema_1 = require("../employee/schemas/employee.schema");
+const transaction_schema_1 = require("../transaction/schemas/transaction.schema");
 const auth_module_1 = require("../authentication/auth/auth.module");
 let ShopModule = class ShopModule {
 };
@@ -23,6 +24,7 @@ exports.ShopModule = ShopModule = __decorate([
             mongoose_1.MongooseModule.forFeature([
                 { name: shop_schema_1.Shop.name, schema: shop_schema_1.ShopSchema },
                 { name: employee_schema_1.Employee.name, schema: employee_schema_1.EmployeeSchema },
+                { name: transaction_schema_1.Transaction.name, schema: transaction_schema_1.TransactionSchema },
             ]),
             auth_module_1.AuthModule,
         ],
