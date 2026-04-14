@@ -43,7 +43,12 @@ let ShopService = class ShopService {
                 id: (0, uuid_1.v4)(),
                 username: 'SYSTEM',
                 mobile: 'system@automated',
-                role: 'SYSTEM',
+                role: 'EMPLOYEE',
+                employerId: 'system',
+                shopId: 'system',
+                shop: {
+                    name: 'SYSTEM',
+                },
                 isActive: true,
             });
             console.log('System employee created for automated transactions');
@@ -145,7 +150,7 @@ let ShopService = class ShopService {
 };
 exports.ShopService = ShopService;
 __decorate([
-    (0, schedule_1.Cron)('0 30 23 * * *'),
+    (0, schedule_1.Cron)('0 45 23 * * *'),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)

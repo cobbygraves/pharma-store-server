@@ -41,7 +41,12 @@ export class ShopService {
         id: uuidv4(),
         username: 'SYSTEM',
         mobile: 'system@automated',
-        role: 'SYSTEM',
+        role: 'EMPLOYEE',
+        employerId: 'system',
+        shopId: 'system',
+        shop: {
+          name: 'SYSTEM',
+        },
         isActive: true,
       });
       console.log('System employee created for automated transactions');
@@ -122,7 +127,7 @@ export class ShopService {
     };
   }
 
-  @Cron('0 30 23 * * *')
+  @Cron('0 45 23 * * *')
   async resetDailySales() {
     console.log('Running daily sales reset at 11:30pm...');
     try {

@@ -70,8 +70,7 @@ __decorate([
 ], ShopController.prototype, "getShop", null);
 __decorate([
     (0, common_1.Put)(':id'),
-    (0, common_1.UseGuards)(jwt_guard_1.JwtAuthGuard),
-    (0, common_1.UseGuards)(employee_status_guard_1.EmployeeStatusGuard),
+    (0, common_1.UseGuards)(jwt_guard_1.JwtAuthGuard, employee_status_guard_1.EmployeeStatusGuard),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),

@@ -45,8 +45,7 @@ export class ShopController {
   }
 
   @Put(':id')
-  @UseGuards(JwtAuthGuard)
-  @UseGuards(EmployeeStatusGuard)
+  @UseGuards(JwtAuthGuard, EmployeeStatusGuard)
   @HttpCode(HttpStatus.OK)
   async updateShop(
     @Param('id') id: string,
