@@ -101,6 +101,7 @@ let ShopService = class ShopService {
                         employeeId: '36c44141-45eb-4e25-a67b-d5f3766ff66c',
                         employee: { username: 'Sales Manager' },
                         shop: { name: shop.name },
+                        employerId: shop.employerId,
                         description: `Daily sales`,
                     });
                     console.log(`Created transaction for shop ${shop.name} with amount ${currentSalesAmount}`);

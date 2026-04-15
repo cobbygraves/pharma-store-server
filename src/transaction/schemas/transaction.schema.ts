@@ -33,6 +33,9 @@ export class Transaction extends Document {
   @Prop({ type: ShopInfo })
   shop?: ShopInfo;
 
+  @Prop({ required: true })
+  employerId: string = '';
+
   @Prop({ type: EmployeeInfo })
   employee?: EmployeeInfo;
 

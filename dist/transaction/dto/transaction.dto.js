@@ -38,6 +38,7 @@ __decorate([
 class DashboardTransactionDto {
     shopId;
     date = '';
+    employerId = '';
 }
 exports.DashboardTransactionDto = DashboardTransactionDto;
 __decorate([
@@ -51,3 +52,8 @@ __decorate([
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], DashboardTransactionDto.prototype, "date", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsNotEmpty)(),
+    __metadata("design:type", String)
+], DashboardTransactionDto.prototype, "employerId", void 0);

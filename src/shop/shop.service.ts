@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { v4 as uuidv4 } from 'uuid';
@@ -116,6 +112,7 @@ export class ShopService {
             employeeId: '36c44141-45eb-4e25-a67b-d5f3766ff66c',
             employee: { username: 'Sales Manager' },
             shop: { name: shop.name },
+            employerId: shop.employerId,
             description: `Daily sales`,
           });
           console.log(
