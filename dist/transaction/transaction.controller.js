@@ -52,8 +52,8 @@ let TransactionController = class TransactionController {
             data: transactions,
         };
     }
-    async getTransactions() {
-        const transactions = await this.transactionService.getTransactions();
+    async getTransactionsByEmployer(employerId) {
+        const transactions = await this.transactionService.getTransactionsByEmployer(employerId);
         return {
             message: 'Transaction fetched successfully',
             data: transactions,
@@ -95,11 +95,12 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], TransactionController.prototype, "getTransactionsByEmployee", null);
 __decorate([
-    (0, common_1.Get)(),
+    (0, common_1.Get)('employer/:employerId'),
+    __param(0, (0, common_1.Param)('employerId')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
+    __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", Promise)
-], TransactionController.prototype, "getTransactions", null);
+], TransactionController.prototype, "getTransactionsByEmployer", null);
 exports.TransactionController = TransactionController = __decorate([
     (0, common_1.Controller)('transaction'),
     __metadata("design:paramtypes", [transaction_service_1.TransactionService])

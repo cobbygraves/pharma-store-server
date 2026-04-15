@@ -39,6 +39,7 @@ let Transaction = class Transaction extends mongoose_2.Document {
     description = '';
     amount = 0;
     shop;
+    employerId = '';
     employee;
     employeeId = '';
     shopId = '';
@@ -66,6 +67,10 @@ __decorate([
     (0, mongoose_1.Prop)({ type: ShopInfo }),
     __metadata("design:type", ShopInfo)
 ], Transaction.prototype, "shop", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ required: true }),
+    __metadata("design:type", String)
+], Transaction.prototype, "employerId", void 0);
 __decorate([
     (0, mongoose_1.Prop)({ type: EmployeeInfo }),
     __metadata("design:type", EmployeeInfo)

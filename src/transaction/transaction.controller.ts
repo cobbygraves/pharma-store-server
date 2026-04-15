@@ -76,9 +76,10 @@ export class TransactionController {
     };
   }
 
-  @Get()
-  async getTransactions() {
-    const transactions = await this.transactionService.getTransactions();
+  @Get('employer/:employerId')
+  async getTransactionsByEmployer(@Param('employerId') employerId: string) {
+    const transactions =
+      await this.transactionService.getTransactionsByEmployer(employerId);
     return {
       message: 'Transaction fetched successfully',
       data: transactions,

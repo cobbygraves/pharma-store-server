@@ -34,4 +34,8 @@ export class DashboardTransactionDto {
   @IsDateString()
   @IsNotEmpty()
   date: string = '';
+
+  @IsString()
+  @IsNotEmpty()
+  employerId: string = '';
 }

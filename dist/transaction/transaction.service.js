@@ -44,6 +44,7 @@ let TransactionService = class TransactionService {
             type: transactionDto.type,
             amount: transactionDto.amount,
             employeeId,
+            employerId: shop.employerId,
             shopId,
             shop: { name: shop.name },
             employee: { username: employee.username },
@@ -72,8 +73,15 @@ let TransactionService = class TransactionService {
             .lean();
         return transactions;
     }
+    async getTransactionsByEmployer(employerId) {
+        const transactions = await this.transactionModel
+            .find({ employerId })
+            .sort({ createdAt: -1 })
+            .lean();
+        return transactions;
+    }
     async getDashboardTransactions(dashboardDto) {
-        const { shopId, date } = dashboardDto;
+        const { shopId, date, employerId } = dashboardDto;
         let transactions = [];
         const targetDate = new Date(date);
         if (isNaN(targetDate.getTime())) {
@@ -93,6 +101,7 @@ let TransactionService = class TransactionService {
         else {
             transactions = await this.transactionModel
                 .find({
+                employerId,
                 createdAt: { $gte: startOfMonth, $lte: endOfMonth },
             })
                 .sort({ createdAt: -1 })
