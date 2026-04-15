@@ -39,7 +39,7 @@ export class TransactionService {
 
     const newTransaction = new this.transactionModel({
       id: uuidv4(),
-      description: transactionDto.description ?? '',
+      description: transactionDto.description ?? 'Daily sales',
       type: transactionDto.type,
       amount: transactionDto.amount,
       employeeId,
