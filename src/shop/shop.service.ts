@@ -24,33 +24,6 @@ export class ShopService {
     @InjectModel(Transaction.name) private transactionModel: Model<Transaction>,
     @InjectModel(Employee.name) private employeeModel: Model<Employee>,
   ) {}
-
-  private async getOrCreateSystemEmployee() {
-    if (this.systemEmployeeId) {
-      return this.systemEmployeeId;
-    }
-
-    // Try to find existing system employee
-    let systemEmployee = await this.employeeModel.findOne({
-      username: 'SYSTEM',
-    });
-
-    if (!systemEmployee) {
-      // Create a system employee if it doesn't exist
-      systemEmployee = await this.employeeModel.create({
-        id: uuidv4(),
-        username: 'SYSTEM',
-        mobile: 'system@automated',
-        role: 'SYSTEM',
-        isActive: true,
-      });
-      console.log('System employee created for automated transactions');
-    }
-
-    this.systemEmployeeId = systemEmployee.id;
-    return systemEmployee.id;
-  }
-
   async createShop(createShopDto: CreateShopDto, employerId: string) {
     const newShop = new this.shopModel({
       id: uuidv4(),
@@ -122,22 +95,10 @@ export class ShopService {
     };
   }
 
-  @Cron('0 30 23 * * *')
+  @Cron('0 45 23 * * *')
   async resetDailySales() {
-    console.log('Running daily sales reset at 11:30pm...');
+    console.log('Running daily sales reset at 11:45pm...');
     try {
-      // Get or create system employee for automated transactions
-      const systemEmployeeId = await this.getOrCreateSystemEmployee();
-
-      // Verify system employee is still active
-      const systemEmployee = await this.employeeModel.findOne({
-        id: systemEmployeeId,
-      });
-
-      if (!systemEmployee || !systemEmployee.isActive) {
-        throw new Error('System employee is not active');
-      }
-
       // Get all shops with currentSales > 0
       const shopsWithSales = await this.shopModel.find({
         currentSales: { $gt: '0' },
@@ -152,9 +113,10 @@ export class ShopService {
             type: TransactionType.INCOME,
             amount: currentSalesAmount,
             shopId: shop.id,
-            employeeId: systemEmployeeId,
+            employeeId: '36c44141-45eb-4e25-a67b-d5f3766ff66c',
+            employee: { username: 'Sales Manager' },
             shop: { name: shop.name },
-            description: `Daily sales income for ${new Date().toLocaleDateString()}`,
+            description: `Daily sales`,
           });
           console.log(
             `Created transaction for shop ${shop.name} with amount ${currentSalesAmount}`,
