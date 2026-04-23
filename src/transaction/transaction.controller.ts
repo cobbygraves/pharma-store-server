@@ -15,6 +15,7 @@ import { JwtAuthGuard } from '../authentication/guards/jwt.guard';
 import {
   CreateTransactionDto,
   DashboardTransactionDto,
+  EmployerTransactionFilterDto,
 } from './dto/transaction.dto';
 import { EmployeeStatusGuard } from '../authentication/guards/employee-status.guard';
 
@@ -76,13 +77,16 @@ export class TransactionController {
     };
   }
 
-  @Get('employer/:employerId')
-  async getTransactionsByEmployer(@Param('employerId') employerId: string) {
-    const transactions =
-      await this.transactionService.getTransactionsByEmployer(employerId);
+  @Post('employer')
+  @HttpCode(200)
+  async getTransactionsByEmployer(
+    @Body() filterDto: EmployerTransactionFilterDto,
+  ) {
+    const result =
+      await this.transactionService.getTransactionsByEmployer(filterDto);
     return {
       message: 'Transaction fetched successfully',
-      data: transactions,
+      data: result,
     };
   }
 }

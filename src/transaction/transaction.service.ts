@@ -10,6 +10,7 @@ import { Transaction } from './schemas/transaction.schema';
 import {
   CreateTransactionDto,
   DashboardTransactionDto,
+  EmployerTransactionFilterDto,
 } from './dto/transaction.dto';
 import { Shop } from '../shop/schemas/shop.schema';
 import { Employee } from '../employee/schemas/employee.schema';
@@ -77,12 +78,40 @@ export class TransactionService {
     return transactions;
   }
 
-  async getTransactionsByEmployer(employerId: string) {
-    const transactions = await this.transactionModel
-      .find({ employerId })
-      .sort({ createdAt: -1 })
-      .lean();
-    return transactions;
+  async getTransactionsByEmployer(filterDto: EmployerTransactionFilterDto) {
+    const { shopId, employerId, startDate, endDate, type } = filterDto;
+    let transactions: Transaction[] = [];
+
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+      throw new BadRequestException('Invalid date format');
+    }
+
+    const typeFilter = type ? { type } : {};
+
+    if (shopId) {
+      transactions = await this.transactionModel
+        .find({
+          shopId,
+          createdAt: { $gte: start, $lte: end },
+          ...typeFilter,
+        })
+        .sort({ createdAt: -1 })
+        .lean();
+    } else {
+      transactions = await this.transactionModel
+        .find({
+          employerId,
+          createdAt: { $gte: start, $lte: end },
+          ...typeFilter,
+        })
+        .sort({ createdAt: -1 })
+        .lean();
+    }
+
+    return { transactions };
   }
 
   async getDashboardTransactions(dashboardDto: DashboardTransactionDto) {
