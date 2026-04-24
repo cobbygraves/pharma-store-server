@@ -7,6 +7,8 @@ import {
   HttpCode,
   HttpStatus,
   BadRequestException,
+  Get,
+  Param,
 } from '@nestjs/common';
 import type { Response, Request } from 'express';
 import { ConfigService } from '@nestjs/config';
@@ -107,6 +109,11 @@ export class EmployeeController {
     });
 
     return res.json(result);
+  }
+
+  @Get('shop/:shopId')
+  async getEmployeesByShop(@Param('shopId') shopId: string) {
+    return this.employeeService.getEmployeesByShop(shopId);
   }
 
   private isProduction(): boolean {

@@ -25,6 +25,52 @@ export class CreateTransactionDto {
   amount: number = 0;
 }
 
+export class ShopTransactionFilterDto {
+  @IsString()
+  @IsNotEmpty()
+  shopId: string = '';
+
+  @IsString()
+  @IsNotEmpty()
+  @IsOptional()
+  employeeId?: string;
+
+  @IsDateString()
+  @IsNotEmpty()
+  startDate: string = '';
+
+  @IsDateString()
+  @IsNotEmpty()
+  endDate: string = '';
+
+  @IsEnum(TransactionType)
+  @IsOptional()
+  type?: TransactionType;
+}
+
+export class EmployerTransactionFilterDto {
+  @IsString()
+  @IsNotEmpty()
+  @IsOptional()
+  shopId?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  employerId: string = '';
+
+  @IsDateString()
+  @IsNotEmpty()
+  startDate: string = '';
+
+  @IsDateString()
+  @IsNotEmpty()
+  endDate: string = '';
+
+  @IsEnum(TransactionType)
+  @IsOptional()
+  type?: TransactionType;
+}
+
 export class DashboardTransactionDto {
   @IsString()
   @IsNotEmpty()

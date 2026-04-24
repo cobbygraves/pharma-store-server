@@ -177,4 +177,9 @@ export class EmployeeService {
 
     return { message: 'Employee status updated successfully' };
   }
+
+  async getEmployeesByShop(shopId: string) {
+    const employees = await this.employeeModel.find({ shopId });
+    return { data: employees };
+  }
 }
