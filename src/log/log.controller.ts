@@ -1,9 +1,7 @@
 import {
   Controller,
   Post,
-  Get,
   Body,
-  Query,
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
@@ -20,9 +18,9 @@ export class LogController {
     return this.logService.createLog(createLogDto);
   }
 
-  @Get()
+  @Post('filter')
   @HttpCode(HttpStatus.OK)
-  async getLogs(@Query() filterDto: LogFilterDto) {
+  async getLogs(@Body() filterDto: LogFilterDto) {
     return this.logService.getLogs(filterDto);
   }
 }

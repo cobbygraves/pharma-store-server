@@ -33,12 +33,11 @@ export class LogService {
       filter.shopId = shopId;
     }
 
-    // Skip type filter if it's not provided
-    if (type !== 'undefined') {
+    if (type) {
       filter.type = type;
     }
 
-    if (performerName !== 'undefined' && performerName?.trim()) {
+    if (performerName?.trim()) {
       filter.performerName = { $regex: performerName, $options: 'i' };
     }
 
