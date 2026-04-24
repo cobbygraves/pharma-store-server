@@ -16,6 +16,7 @@ import {
   CreateTransactionDto,
   DashboardTransactionDto,
   EmployerTransactionFilterDto,
+  ShopTransactionFilterDto,
 } from './dto/transaction.dto';
 import { EmployeeStatusGuard } from '../authentication/guards/employee-status.guard';
 
@@ -57,13 +58,14 @@ export class TransactionController {
     };
   }
 
-  @Get('shop/:shopId')
-  async getTransactionsByShop(@Param('shopId') shopId: string) {
-    const transactions =
-      await this.transactionService.getTransactionsByShop(shopId);
+  @Post('shop')
+  @HttpCode(200)
+  async getTransactionsByShop(@Body() filterDto: ShopTransactionFilterDto) {
+    const result =
+      await this.transactionService.getTransactionsByShop(filterDto);
     return {
       message: 'Transaction fetched successfully',
-      data: transactions,
+      data: result,
     };
   }
 
