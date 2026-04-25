@@ -144,33 +144,22 @@ export class TransactionService {
   }
 
   async getDashboardTransactions(dashboardDto: DashboardTransactionDto) {
-    const { shopId, date, employerId } = dashboardDto;
+    const { shopId, startDate, endDate, employerId } = dashboardDto;
     let transactions: Transaction[] = [];
 
-    const targetDate = new Date(date);
-    if (isNaN(targetDate.getTime())) {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) {
       throw new BadRequestException('Invalid date format');
     }
 
-    const startOfMonth = new Date(
-      targetDate.getFullYear(),
-      targetDate.getMonth(),
-      1,
-    );
-    const endOfMonth = new Date(
-      targetDate.getFullYear(),
-      targetDate.getMonth() + 1,
-      0,
-      23,
-      59,
-      59,
-      999,
-    );
     if (shopId) {
       transactions = await this.transactionModel
         .find({
           shopId,
-          createdAt: { $gte: startOfMonth, $lte: endOfMonth },
+          employerId,
+          createdAt: { $gte: start, $lte: end },
         })
         .sort({ createdAt: -1 })
         .lean();
@@ -178,7 +167,7 @@ export class TransactionService {
       transactions = await this.transactionModel
         .find({
           employerId,
-          createdAt: { $gte: startOfMonth, $lte: endOfMonth },
+          createdAt: { $gte: start, $lte: end },
         })
         .sort({ createdAt: -1 })
         .lean();

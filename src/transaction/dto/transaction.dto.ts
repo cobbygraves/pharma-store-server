@@ -79,7 +79,11 @@ export class DashboardTransactionDto {
 
   @IsDateString()
   @IsNotEmpty()
-  date: string = '';
+  startDate: string = '';
+
+  @IsDateString()
+  @IsNotEmpty()
+  endDate: string = '';
 
   @IsString()
   @IsNotEmpty()
