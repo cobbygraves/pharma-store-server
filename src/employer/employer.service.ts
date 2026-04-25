@@ -145,6 +145,7 @@ export class EmployerService {
 
   async requestPinReset(requestDto: RequestPinResetDto) {
     const { mobile } = requestDto;
+    const formattedMobile = '233' + mobile.slice(1);
 
     const user = await this.employerModel.findOne({ mobile });
     if (!user) {
@@ -165,11 +166,13 @@ export class EmployerService {
       const data = {
         sender: 'PharmaStore',
         message: `Your pin reset code is: ${otpCode}. Valid for 5 minutes. If you did not request this, please ignore.`,
-        recipients: [mobile],
+        recipients: [formattedMobile],
       };
 
       await axios.post('https://sms.arkesel.com/api/v2/sms/send', data, {
-        headers: { 'api-key': this.configService.get<string>('ARKESEL_API_KEY') },
+        headers: {
+          'api-key': this.configService.get<string>('ARKESEL_API_KEY'),
+        },
       });
 
       return { message: 'OTP sent successfully' };

@@ -35,6 +35,7 @@ export class EmployeeService {
 
   async login(loginDto: LoginDto) {
     const { mobile } = loginDto;
+    const formattedMobile = '233' + mobile.slice(1);
 
     // Find employee by mobile
     const employeeData = await this.employeeModel.findOne({ mobile });
@@ -70,11 +71,13 @@ export class EmployeeService {
         sender: 'PharmaStore',
         message: `Your login verification code is: ${otpCode}. Valid for 5 minutes. Do not share this code with anyone.
 `,
-        recipients: [mobile],
+        recipients: [formattedMobile],
       };
 
       await axios.post('https://sms.arkesel.com/api/v2/sms/send', data, {
-        headers: { 'api-key': this.configService.get<string>('ARKESEL_API_KEY') },
+        headers: {
+          'api-key': this.configService.get<string>('ARKESEL_API_KEY'),
+        },
       });
 
       return { message: 'OTP sent successfully' };
