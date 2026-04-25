@@ -4,6 +4,7 @@ import {
   UnauthorizedException,
   NotFoundException,
   ConflictException,
+  InternalServerErrorException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -19,6 +20,8 @@ import {
   VerifyOtpDto,
   ToggleActivationDto,
 } from './dto/employee.dto';
+import axios from 'axios';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class EmployeeService {
@@ -27,10 +30,12 @@ export class EmployeeService {
     @InjectModel(Employer.name) private employerModel: Model<Employer>,
     @InjectModel(EmployeeOtp.name) private employeeOtpModel: Model<EmployeeOtp>,
     private authService: AuthService,
+    private configService: ConfigService,
   ) {}
 
   async login(loginDto: LoginDto) {
     const { mobile } = loginDto;
+    const formattedMobile = '233' + mobile.slice(1);
 
     // Find employee by mobile
     const employeeData = await this.employeeModel.findOne({ mobile });
@@ -61,13 +66,24 @@ export class EmployeeService {
       otpCode,
       expiresAt,
     });
+    try {
+      const data = {
+        sender: 'PharmaStore',
+        message: `Your login verification code is: ${otpCode}. Valid for 5 minutes. Do not share this code with anyone.
+`,
+        recipients: [formattedMobile],
+      };
 
-    // TODO: Send OTP SMS (optional - commented out as per your code)
-    // await sendOtpSms(this.configService, employeeData.mobile, otpCode);
+      await axios.post('https://sms.arkesel.com/api/v2/sms/send', data, {
+        headers: {
+          'api-key': this.configService.get<string>('ARKESEL_API_KEY'),
+        },
+      });
 
-    return {
-      message: 'OTP sent successfully',
-    };
+      return { message: 'OTP sent successfully' };
+    } catch (error) {
+      throw new InternalServerErrorException('Failed to send OTP');
+    }
   }
 
   async register(registerDto: RegisterDto, employerId: string) {

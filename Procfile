@@ -1,1 +1,1 @@
-web: npm install && npm run build && npm run start:dev
+web: node dist/main.js

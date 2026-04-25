@@ -4,6 +4,7 @@ import {
   UnauthorizedException,
   NotFoundException,
   ConflictException,
+  InternalServerErrorException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -21,6 +22,8 @@ import {
   ResetPinDto,
   UpdateEmployeeDto,
 } from './dto/employer.dto';
+import axios from 'axios';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class EmployerService {
@@ -29,6 +32,7 @@ export class EmployerService {
     @InjectModel(EmployerOtp.name) private employerOtpModel: Model<EmployerOtp>,
     @InjectModel(Employee.name) private employeeModel: Model<Employee>,
     private authService: AuthService,
+    private configService: ConfigService,
   ) {}
 
   async login(loginDto: LoginDto) {
@@ -141,6 +145,7 @@ export class EmployerService {
 
   async requestPinReset(requestDto: RequestPinResetDto) {
     const { mobile } = requestDto;
+    const formattedMobile = '233' + mobile.slice(1);
 
     const user = await this.employerModel.findOne({ mobile });
     if (!user) {
@@ -157,9 +162,23 @@ export class EmployerService {
       expiresAt,
     });
 
-    // TODO: await sendOtpSms(mobile, otpCode);
+    try {
+      const data = {
+        sender: 'PharmaStore',
+        message: `Your pin reset code is: ${otpCode}. Valid for 5 minutes. If you did not request this, please ignore.`,
+        recipients: [formattedMobile],
+      };
 
-    return { message: 'OTP sent successfully' };
+      await axios.post('https://sms.arkesel.com/api/v2/sms/send', data, {
+        headers: {
+          'api-key': this.configService.get<string>('ARKESEL_API_KEY'),
+        },
+      });
+
+      return { message: 'OTP sent successfully' };
+    } catch (error) {
+      throw new InternalServerErrorException('Failed to send OTP');
+    }
   }
 
   async resetPin(resetPinDto: ResetPinDto) {
