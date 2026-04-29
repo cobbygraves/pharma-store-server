@@ -5,6 +5,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { SubscriptionService } from '../../subscription/subscription.service';
+import { Employer } from '@/src/employer/schemas/employer.schema';
 
 @Injectable()
 export class SubscriptionGuard implements CanActivate {
@@ -12,7 +13,7 @@ export class SubscriptionGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
-    const user = request.user;
+    const user = request.user as Employer;
 
     const hasAccess = await this.subscriptionService.checkAccess(user.id);
     if (!hasAccess) {
