@@ -9,6 +9,8 @@ import {
   TransactionSchema,
 } from '../transaction/schemas/transaction.schema';
 import { AuthModule } from '../authentication/auth/auth.module';
+import { SubscriptionModule } from '../subscription/subscription.module';
+import { SubscriptionGuard } from '../authentication/guards/subscription.guard';
 
 @Module({
   imports: [
@@ -18,8 +20,9 @@ import { AuthModule } from '../authentication/auth/auth.module';
       { name: Transaction.name, schema: TransactionSchema },
     ]),
     AuthModule,
+    SubscriptionModule,
   ],
-  providers: [ShopService],
+  providers: [ShopService, SubscriptionGuard],
   controllers: [ShopController],
   exports: [ShopService],
 })

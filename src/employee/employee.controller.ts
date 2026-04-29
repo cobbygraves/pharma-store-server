@@ -9,6 +9,7 @@ import {
   BadRequestException,
   Get,
   Param,
+  UseGuards,
 } from '@nestjs/common';
 import type { Response, Request } from 'express';
 import { ConfigService } from '@nestjs/config';
@@ -19,6 +20,8 @@ import {
   VerifyOtpDto,
   ToggleActivationDto,
 } from './dto/employee.dto';
+import { JwtAuthGuard } from '../authentication/guards/jwt.guard';
+import { EmployerSubscriptionGuard } from '../authentication/guards/employer-subscription.guard';
 
 @Controller('employee')
 export class EmployeeController {
@@ -88,6 +91,7 @@ export class EmployeeController {
   }
 
   @Post('refresh')
+  @UseGuards(JwtAuthGuard, EmployerSubscriptionGuard)
   @HttpCode(HttpStatus.OK)
   async refresh(@Req() req: Request, @Res() res: Response) {
     const cookies = req.cookies;
@@ -112,6 +116,7 @@ export class EmployeeController {
   }
 
   @Get('shop/:shopId')
+  @UseGuards(JwtAuthGuard, EmployerSubscriptionGuard)
   async getEmployeesByShop(@Param('shopId') shopId: string) {
     return this.employeeService.getEmployeesByShop(shopId);
   }

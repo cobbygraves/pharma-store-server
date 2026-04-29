@@ -14,6 +14,7 @@ import { LogModule } from './log/log.module';
 import { ProductModule } from './product/product.module';
 import { ShopModule } from './shop/shop.module';
 import { TransactionModule } from './transaction/transaction.module';
+import { SubscriptionModule } from './subscription/subscription.module';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { TransactionModule } from './transaction/transaction.module';
     ProductModule,
     ShopModule,
     TransactionModule,
+    SubscriptionModule,
   ],
   controllers: [AppController],
   providers: [

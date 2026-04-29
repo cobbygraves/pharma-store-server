@@ -22,6 +22,7 @@ import {
 } from './dto/employee.dto';
 import axios from 'axios';
 import { ConfigService } from '@nestjs/config';
+import { SubscriptionService } from '../subscription/subscription.service';
 
 @Injectable()
 export class EmployeeService {
@@ -31,6 +32,7 @@ export class EmployeeService {
     @InjectModel(EmployeeOtp.name) private employeeOtpModel: Model<EmployeeOtp>,
     private authService: AuthService,
     private configService: ConfigService,
+    private subscriptionService: SubscriptionService,
   ) {}
 
   async login(loginDto: LoginDto) {
@@ -54,6 +56,12 @@ export class EmployeeService {
 
     if (!employerData) {
       throw new UnauthorizedException('Unauthorized');
+    }
+
+    // Check employer subscription
+    const hasAccess = await this.subscriptionService.checkAccess(employerData.id as string);
+    if (!hasAccess) {
+      throw new UnauthorizedException('Service unavailable. Employer subscription has expired.');
     }
 
     // Generate and save OTP as string

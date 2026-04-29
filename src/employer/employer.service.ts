@@ -24,6 +24,7 @@ import {
 } from './dto/employer.dto';
 import axios from 'axios';
 import { ConfigService } from '@nestjs/config';
+import { SubscriptionService } from '../subscription/subscription.service';
 
 @Injectable()
 export class EmployerService {
@@ -33,6 +34,7 @@ export class EmployerService {
     @InjectModel(Employee.name) private employeeModel: Model<Employee>,
     private authService: AuthService,
     private configService: ConfigService,
+    private subscriptionService: SubscriptionService,
   ) {}
 
   async login(loginDto: LoginDto) {
@@ -97,6 +99,9 @@ export class EmployerService {
     });
 
     const employer = await newEmployer.save();
+
+    // Start free trial
+    await this.subscriptionService.startTrial(employer.id as string);
 
     // Prepare user info without pin
     const { pin: _, ...userInfo } = employer.toObject();
