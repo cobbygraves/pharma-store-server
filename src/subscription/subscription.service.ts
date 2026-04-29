@@ -15,13 +15,13 @@ import { CreateSubscriptionDto } from './dto/subscription.dto';
 import { Employer } from '../employer/schemas/employer.schema';
 
 // Base monthly price — adjust to your currency/pricing
-export const BASE_MONTHLY_PRICE = 50;
+export const BASE_MONTHLY_PRICE = 75;
 
 export const PLAN_CONFIG = {
   [SubscriptionPlan.REGULAR]: { months: 1, discount: 0 },
   [SubscriptionPlan.SILVER]: { months: 3, discount: 0.1 },
-  [SubscriptionPlan.GOLD]: { months: 6, discount: 0.3 },
-  [SubscriptionPlan.PREMIUM]: { months: 12, discount: 0.5 },
+  [SubscriptionPlan.GOLD]: { months: 6, discount: 0.25 },
+  [SubscriptionPlan.PREMIUM]: { months: 12, discount: 0.4 },
 };
 
 @Injectable()
@@ -64,7 +64,7 @@ export class SubscriptionService {
     const startDate = new Date();
     const endDate = new Date();
     endDate.setMonth(endDate.getMonth() + months);
-
+    //TODO: Initiate paystack payment and upon successful payment the subscription goes through
     const subscription = await this.subscriptionModel.findOneAndUpdate(
       { employerId },
       {
