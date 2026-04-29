@@ -4,13 +4,13 @@ import { Document } from 'mongoose';
 @Schema({ timestamps: true })
 export class Employer extends Document {
   @Prop({ required: true, unique: true })
-  id?: string;
+  id: string = '';
 
   @Prop({ required: true, unique: true })
-  mobile?: string;
+  mobile: string = '';
 
   @Prop({ required: true })
-  username?: string;
+  username: string = '';
 
   @Prop({ required: true, select: false })
   pin?: string;
