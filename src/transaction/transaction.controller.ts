@@ -19,12 +19,14 @@ import {
   ShopTransactionFilterDto,
 } from './dto/transaction.dto';
 import { EmployeeStatusGuard } from '../authentication/guards/employee-status.guard';
+import { SubscriptionGuard } from '../authentication/guards/subscription.guard';
 
 @Controller('transaction')
 export class TransactionController {
   constructor(private readonly transactionService: TransactionService) {}
 
   @Post('overview')
+  @UseGuards(JwtAuthGuard, SubscriptionGuard)
   @HttpCode(200)
   async getDashboardTransactions(
     @Body() dashboardDto: DashboardTransactionDto,
@@ -59,6 +61,7 @@ export class TransactionController {
   }
 
   @Post('shop')
+  @UseGuards(JwtAuthGuard, SubscriptionGuard)
   @HttpCode(200)
   async getTransactionsByShop(@Body() filterDto: ShopTransactionFilterDto) {
     const result =
@@ -80,6 +83,7 @@ export class TransactionController {
   }
 
   @Post('employer')
+  @UseGuards(JwtAuthGuard, SubscriptionGuard)
   @HttpCode(200)
   async getTransactionsByEmployer(
     @Body() filterDto: EmployerTransactionFilterDto,

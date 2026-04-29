@@ -16,6 +16,7 @@ import { ShopService } from './shop.service';
 import { JwtAuthGuard } from '../authentication/guards/jwt.guard';
 import { CreateShopDto, UpdateShopDto } from './dto/shop.dto';
 import { EmployeeStatusGuard } from '../authentication/guards/employee-status.guard';
+import { SubscriptionGuard } from '../authentication/guards/subscription.guard';
 
 @Controller('shop')
 export class ShopController {
@@ -30,7 +31,7 @@ export class ShopController {
   }
 
   @Get()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, SubscriptionGuard)
   @HttpCode(HttpStatus.OK)
   async getShops(@Req() req: Request) {
     const user = req.user as any;

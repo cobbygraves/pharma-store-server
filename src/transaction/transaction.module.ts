@@ -6,6 +6,8 @@ import { Employee, EmployeeSchema } from '../employee/schemas/employee.schema';
 import { TransactionService } from './transaction.service';
 import { TransactionController } from './transaction.controller';
 import { AuthModule } from '../authentication/auth/auth.module';
+import { SubscriptionModule } from '../subscription/subscription.module';
+import { SubscriptionGuard } from '../authentication/guards/subscription.guard';
 
 @Module({
   imports: [
@@ -15,9 +17,10 @@ import { AuthModule } from '../authentication/auth/auth.module';
       { name: Employee.name, schema: EmployeeSchema },
     ]),
     AuthModule,
+    SubscriptionModule,
   ],
   controllers: [TransactionController],
-  providers: [TransactionService],
+  providers: [TransactionService, SubscriptionGuard],
   exports: [TransactionService],
 })
 export class TransactionModule {}
