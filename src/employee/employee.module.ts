@@ -9,6 +9,7 @@ import { ShopSchema, Shop } from '../shop/schemas/shop.schema';
 import { AuthModule } from '../authentication/auth/auth.module';
 import { EmployeeStatusGuard } from '../authentication/guards/employee-status.guard';
 import { SubscriptionModule } from '../subscription/subscription.module';
+import { EmployerSubscriptionGuard } from '../authentication/guards/employer-subscription.guard';
 
 @Module({
   imports: [
@@ -21,8 +22,8 @@ import { SubscriptionModule } from '../subscription/subscription.module';
     AuthModule,
     SubscriptionModule,
   ],
-  providers: [EmployeeService, EmployeeStatusGuard],
+  providers: [EmployeeService, EmployeeStatusGuard, EmployerSubscriptionGuard],
   controllers: [EmployeeController],
-  exports: [EmployeeService, EmployeeStatusGuard, MongooseModule],
+  exports: [EmployeeService, EmployeeStatusGuard, EmployerSubscriptionGuard, MongooseModule],
 })
 export class EmployeeModule {}

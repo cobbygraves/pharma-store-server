@@ -10,6 +10,7 @@ import {
   HttpCode,
   HttpStatus,
   BadRequestException,
+  UseGuards,
 } from '@nestjs/common';
 import type { Response, Request } from 'express';
 import { ConfigService } from '@nestjs/config';
@@ -22,6 +23,8 @@ import {
   ResetPinDto,
   UpdateEmployeeDto,
 } from './dto/employer.dto';
+import { JwtAuthGuard } from '../authentication/guards/jwt.guard';
+import { SubscriptionGuard } from '../authentication/guards/subscription.guard';
 
 @Controller('employer')
 export class EmployerController {
@@ -126,6 +129,7 @@ export class EmployerController {
   }
 
   @Get('employees')
+  @UseGuards(JwtAuthGuard, SubscriptionGuard)
   @HttpCode(HttpStatus.OK)
   async getEmployees(@Req() req: Request) {
     const cookies = req.cookies;
@@ -144,6 +148,7 @@ export class EmployerController {
   }
 
   @Get('employee/:id')
+  @UseGuards(JwtAuthGuard, SubscriptionGuard)
   @HttpCode(HttpStatus.OK)
   async getEmployee(@Param('id') employeeId: string, @Req() req: Request) {
     const cookies = req.cookies;
@@ -160,6 +165,7 @@ export class EmployerController {
   }
 
   @Put('employee/:id')
+  @UseGuards(JwtAuthGuard, SubscriptionGuard)
   @HttpCode(HttpStatus.OK)
   async updateEmployee(
     @Param('id') employeeId: string,

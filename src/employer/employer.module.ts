@@ -7,6 +7,7 @@ import { EmployerOtp, EmployerOtpSchema } from './schemas/employer-otp.schema';
 import { Employee, EmployeeSchema } from '../employee/schemas/employee.schema';
 import { AuthModule } from '../authentication/auth/auth.module';
 import { SubscriptionModule } from '../subscription/subscription.module';
+import { SubscriptionGuard } from '../authentication/guards/subscription.guard';
 
 @Module({
   imports: [
@@ -18,7 +19,7 @@ import { SubscriptionModule } from '../subscription/subscription.module';
     AuthModule,
     SubscriptionModule,
   ],
-  providers: [EmployerService],
+  providers: [EmployerService, SubscriptionGuard],
   controllers: [EmployerController],
   exports: [EmployerService],
 })
