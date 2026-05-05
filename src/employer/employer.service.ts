@@ -79,7 +79,7 @@ export class EmployerService {
   }
 
   async register(registerDto: RegisterDto) {
-    const { mobile, username, pin } = registerDto;
+    const { mobile, username, pin, email } = registerDto;
 
     // Check if employer already exists
     const existingUser = await this.employerModel.findOne({ mobile });
@@ -94,6 +94,7 @@ export class EmployerService {
     const newEmployer = new this.employerModel({
       id: uuidv4(),
       username,
+      email: email ?? 'rmeocnis@gmail.com',
       mobile,
       pin: hashedPin,
     });
