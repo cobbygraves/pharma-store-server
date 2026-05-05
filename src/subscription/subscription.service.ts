@@ -13,8 +13,6 @@ import {
 } from './schemas/subscription.schema';
 import { CreateSubscriptionDto } from './dto/subscription.dto';
 import { Employer } from '../employer/schemas/employer.schema';
-import axios from 'axios';
-import { ConfigService } from '@nestjs/config';
 
 // Base monthly price — adjust to your currency/pricing
 export const BASE_MONTHLY_PRICE = 75;
@@ -31,7 +29,6 @@ export class SubscriptionService {
   constructor(
     @InjectModel(Subscription.name)
     private subscriptionModel: Model<Subscription>,
-    private configService: ConfigService,
     @InjectModel(Employer.name) private employerModel: Model<Employer>,
   ) {}
 
@@ -54,7 +51,7 @@ export class SubscriptionService {
   }
 
   async subscribe(employerId: string, dto: CreateSubscriptionDto) {
-    const { plan, amountPaid, reference } = dto;
+    const { plan, amountPaid } = dto;
     const { months, discount } = PLAN_CONFIG[plan];
     const expectedAmount = BASE_MONTHLY_PRICE * months * (1 - discount);
 
@@ -68,39 +65,13 @@ export class SubscriptionService {
     const endDate = new Date();
     endDate.setMonth(endDate.getMonth() + months);
 
-    const response: {
-      status: boolean;
-      message: string;
-      data: { status: 'success' | 'fail' };
-    } = await axios.get(
-      `https://api.paystack.co/transaction/verify/${reference}`,
-      {
-        headers: {
-          Authorization: `Bearer ${this.configService.get('PAYSTACK_SECRET_KEY')}`,
-        },
-      },
+    const subscription = await this.subscriptionModel.findOneAndUpdate(
+      { employerId },
+      { plan, status: SubscriptionStatus.ACTIVE, startDate, endDate, amountPaid },
+      { new: true, upsert: true },
     );
 
-    if (response.data.status === 'success') {
-      const subscription = await this.subscriptionModel.findOneAndUpdate(
-        { employerId },
-        {
-          plan,
-          status: SubscriptionStatus.ACTIVE,
-          startDate,
-          endDate,
-          amountPaid,
-        },
-        { new: true, upsert: true },
-      );
-
-      return {
-        message: 'Subscription activated successfully',
-        data: subscription,
-      };
-    } else {
-      throw new BadRequestException('Payment verification failed');
-    }
+    return { message: 'Subscription activated successfully', data: subscription };
   }
 
   async getStatus(employerId: string) {
