@@ -1,4 +1,10 @@
-import { IsString, IsNotEmpty, MinLength } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  MinLength,
+  IsOptional,
+  isEmail,
+} from 'class-validator';
 import { PartialType, PickType } from '@nestjs/mapped-types';
 export class RegisterDto {
   @IsString()
@@ -8,6 +14,10 @@ export class RegisterDto {
   @IsString()
   @IsNotEmpty()
   username: string = '';
+
+  @IsString()
+  @IsOptional()
+  email: string = '';
 
   @IsString()
   @IsNotEmpty()
