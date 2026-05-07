@@ -8,6 +8,7 @@ import {
   IsDateString,
 } from 'class-validator';
 import { TransactionType } from '../schemas/transaction.schema';
+import { PaginationDto } from '../../app.dto';
 
 export class CreateTransactionDto {
   @IsEnum(TransactionType)
@@ -25,7 +26,7 @@ export class CreateTransactionDto {
   amount: number = 0;
 }
 
-export class ShopTransactionFilterDto {
+export class ShopTransactionFilterDto extends PaginationDto {
   @IsString()
   @IsNotEmpty()
   shopId: string = '';
@@ -48,7 +49,7 @@ export class ShopTransactionFilterDto {
   type?: TransactionType;
 }
 
-export class EmployerTransactionFilterDto {
+export class EmployerTransactionFilterDto extends PaginationDto {
   @IsString()
   @IsNotEmpty()
   @IsOptional()
@@ -71,7 +72,7 @@ export class EmployerTransactionFilterDto {
   type?: TransactionType;
 }
 
-export class DashboardTransactionDto {
+export class DashboardTransactionDto extends PaginationDto {
   @IsString()
   @IsNotEmpty()
   @IsOptional()

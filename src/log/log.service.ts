@@ -25,27 +25,25 @@ export class LogService {
   }
 
   async getLogs(filterDto: LogFilterDto) {
-    const { shopId, type, performerName, startDate, endDate } = filterDto;
+    const {
+      shopId,
+      type,
+      performerName,
+      startDate,
+      endDate,
+      currentPage = 1,
+      limit = 10,
+    } = filterDto;
     const filter: any = {};
 
-    // Add filters conditionally
-    if (shopId && shopId.trim()) {
-      filter.shopId = shopId;
-    }
-
-    if (type) {
-      filter.type = type;
-    }
-
-    if (performerName?.trim()) {
+    if (shopId && shopId.trim()) filter.shopId = shopId;
+    if (type) filter.type = type;
+    if (performerName?.trim())
       filter.performerName = { $regex: performerName, $options: 'i' };
-    }
-
     if (startDate && startDate.trim()) {
       if (!filter.createdAt) filter.createdAt = {};
       filter.createdAt.$gte = new Date(startDate);
     }
-
     if (endDate && endDate.trim()) {
       if (!filter.createdAt) filter.createdAt = {};
       const endOfDay = new Date(endDate);
@@ -53,12 +51,22 @@ export class LogService {
       filter.createdAt.$lte = endOfDay;
     }
 
-    // Fetch logs with filters, sorted by createdAt descending
-    const logs = await this.logModel.find(filter).sort({ createdAt: -1 });
+    const skip = (currentPage - 1) * limit;
+    const [total, logs] = await Promise.all([
+      this.logModel.countDocuments(filter),
+      this.logModel
+        .find(filter)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit),
+    ]);
 
     return {
       message: 'Logs fetched successfully',
       data: logs,
+      total,
+      currentPage,
+      limit,
     };
   }
 }

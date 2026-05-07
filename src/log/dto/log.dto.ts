@@ -7,6 +7,7 @@ import {
   IsDateString,
 } from 'class-validator';
 import { LogType } from '../schemas/log.schema';
+import { PaginationDto } from '../../app.dto';
 
 export class CreateLogDto {
   @IsEnum(LogType)
@@ -46,7 +47,7 @@ export class CreateLogDto {
   newPrice?: number;
 }
 
-export class LogFilterDto {
+export class LogFilterDto extends PaginationDto {
   @IsString()
   @IsOptional()
   shopId?: string;
