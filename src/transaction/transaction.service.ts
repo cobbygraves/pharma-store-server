@@ -56,7 +56,15 @@ export class TransactionService {
   }
 
   async getTransactionsByShop(filterDto: ShopTransactionFilterDto) {
-    const { shopId, employeeId, startDate, endDate, type } = filterDto;
+    const {
+      shopId,
+      employeeId,
+      startDate,
+      endDate,
+      type,
+      currentPage = 1,
+      limit = 10,
+    } = filterDto;
     let transactions: Transaction[] = [];
 
     const start = new Date(startDate);
@@ -67,28 +75,23 @@ export class TransactionService {
     }
 
     const typeFilter = type ? { type } : {};
+    const skip = (currentPage - 1) * limit;
+    const baseQuery = employeeId
+      ? { employeeId, createdAt: { $gte: start, $lte: end }, ...typeFilter }
+      : { shopId, createdAt: { $gte: start, $lte: end }, ...typeFilter };
 
-    if (employeeId) {
-      transactions = await this.transactionModel
-        .find({
-          employeeId,
-          createdAt: { $gte: start, $lte: end },
-          ...typeFilter,
-        })
+    const [total, data] = await Promise.all([
+      this.transactionModel.countDocuments(baseQuery),
+      this.transactionModel
+        .find(baseQuery)
         .sort({ createdAt: -1 })
-        .lean();
-    } else {
-      transactions = await this.transactionModel
-        .find({
-          shopId,
-          createdAt: { $gte: start, $lte: end },
-          ...typeFilter,
-        })
-        .sort({ createdAt: -1 })
-        .lean();
-    }
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+    ]);
+    transactions = data;
 
-    return { transactions };
+    return { transactions, total, currentPage, limit };
   }
 
   async getTransactionsByEmployee(employeeId: string) {
@@ -108,7 +111,15 @@ export class TransactionService {
   }
 
   async getTransactionsByEmployer(filterDto: EmployerTransactionFilterDto) {
-    const { shopId, employerId, startDate, endDate, type } = filterDto;
+    const {
+      shopId,
+      employerId,
+      startDate,
+      endDate,
+      type,
+      currentPage = 1,
+      limit = 10,
+    } = filterDto;
     let transactions: Transaction[] = [];
 
     const start = new Date(startDate);
@@ -119,32 +130,34 @@ export class TransactionService {
     }
 
     const typeFilter = type ? { type } : {};
+    const skip = (currentPage - 1) * limit;
+    const baseQuery = shopId
+      ? { shopId, createdAt: { $gte: start, $lte: end }, ...typeFilter }
+      : { employerId, createdAt: { $gte: start, $lte: end }, ...typeFilter };
 
-    if (shopId) {
-      transactions = await this.transactionModel
-        .find({
-          shopId,
-          createdAt: { $gte: start, $lte: end },
-          ...typeFilter,
-        })
+    const [total, data] = await Promise.all([
+      this.transactionModel.countDocuments(baseQuery),
+      this.transactionModel
+        .find(baseQuery)
         .sort({ createdAt: -1 })
-        .lean();
-    } else {
-      transactions = await this.transactionModel
-        .find({
-          employerId,
-          createdAt: { $gte: start, $lte: end },
-          ...typeFilter,
-        })
-        .sort({ createdAt: -1 })
-        .lean();
-    }
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+    ]);
+    transactions = data;
 
-    return { transactions };
+    return { transactions, total, currentPage, limit };
   }
 
   async getDashboardTransactions(dashboardDto: DashboardTransactionDto) {
-    const { shopId, startDate, endDate, employerId } = dashboardDto;
+    const {
+      shopId,
+      startDate,
+      endDate,
+      employerId,
+      currentPage = 1,
+      limit = 10,
+    } = dashboardDto;
     let transactions: Transaction[] = [];
 
     const start = new Date(startDate);
@@ -154,24 +167,21 @@ export class TransactionService {
       throw new BadRequestException('Invalid date format');
     }
 
-    if (shopId) {
-      transactions = await this.transactionModel
-        .find({
-          shopId,
-          employerId,
-          createdAt: { $gte: start, $lte: end },
-        })
+    const baseQuery = shopId
+      ? { shopId, employerId, createdAt: { $gte: start, $lte: end } }
+      : { employerId, createdAt: { $gte: start, $lte: end } };
+
+    const skip = (currentPage - 1) * limit;
+    const [total, data] = await Promise.all([
+      this.transactionModel.countDocuments(baseQuery),
+      this.transactionModel
+        .find(baseQuery)
         .sort({ createdAt: -1 })
-        .lean();
-    } else {
-      transactions = await this.transactionModel
-        .find({
-          employerId,
-          createdAt: { $gte: start, $lte: end },
-        })
-        .sort({ createdAt: -1 })
-        .lean();
-    }
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+    ]);
+    transactions = data;
 
     let totalIncome = 0;
     let totalExpense = 0;
@@ -184,6 +194,13 @@ export class TransactionService {
       }
     });
 
-    return { transactions, totalIncome, totalExpense };
+    return {
+      transactions,
+      totalIncome,
+      totalExpense,
+      total,
+      currentPage,
+      limit,
+    };
   }
 }
