@@ -16,6 +16,7 @@ import { ShopModule } from './shop/shop.module';
 import { TransactionModule } from './transaction/transaction.module';
 import { SubscriptionModule } from './subscription/subscription.module';
 import { PaymentModule } from './payment/payment.module';
+import { NotificationModule } from './notification/notification.module';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { PaymentModule } from './payment/payment.module';
     TransactionModule,
     SubscriptionModule,
     PaymentModule,
+    NotificationModule,
   ],
   controllers: [AppController],
   providers: [

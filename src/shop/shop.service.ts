@@ -10,6 +10,7 @@ import {
   TransactionType,
 } from '../transaction/schemas/transaction.schema';
 import { Employee } from '../employee/schemas/employee.schema';
+import { NotificationService } from '../notification/notification.service';
 
 @Injectable()
 export class ShopService {
@@ -19,6 +20,7 @@ export class ShopService {
     @InjectModel(Shop.name) private shopModel: Model<Shop>,
     @InjectModel(Transaction.name) private transactionModel: Model<Transaction>,
     @InjectModel(Employee.name) private employeeModel: Model<Employee>,
+    private notificationService: NotificationService,
   ) {}
   async createShop(createShopDto: CreateShopDto, employerId: string) {
     const newShop = new this.shopModel({
@@ -104,8 +106,9 @@ export class ShopService {
       for (const shop of shopsWithSales) {
         const currentSalesAmount = parseFloat(shop.currentSales);
         if (currentSalesAmount > 0) {
+          const transactionId = uuidv4();
           await this.transactionModel.create({
-            id: uuidv4(),
+            id: transactionId,
             type: TransactionType.INCOME,
             amount: currentSalesAmount,
             shopId: shop.id,
@@ -115,6 +118,14 @@ export class ShopService {
             employerId: shop.employerId,
             description: `Daily sales`,
           });
+          
+          // Create notification for the transaction
+          await this.notificationService.create({
+            employerId: shop.employerId,
+            title: 'Transaction',
+            message: `Daily sales transaction created for ${shop.name} - Amount: $${currentSalesAmount}`,
+          });
+          
           console.log(
             `Created transaction for shop ${shop.name} with amount ${currentSalesAmount}`,
           );
