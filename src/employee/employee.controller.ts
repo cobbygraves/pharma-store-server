@@ -59,16 +59,16 @@ export class EmployeeController {
     res.cookie('accessToken', result.accessToken, {
       httpOnly: true,
       secure: this.isProduction(),
-      sameSite: 'strict',
-      maxAge: 24 * 60 * 60 * 1000, // 1 day
+      sameSite: 'lax',
+      maxAge: 24 * 60 * 60 * 1000,
       path: '/',
     });
 
     res.cookie('refreshToken', result.refreshToken, {
       httpOnly: true,
       secure: this.isProduction(),
-      sameSite: 'strict',
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
       path: '/',
     });
     return res.json({
@@ -94,21 +94,21 @@ export class EmployeeController {
   @UseGuards(JwtAuthGuard, EmployerSubscriptionGuard)
   @HttpCode(HttpStatus.OK)
   async refresh(@Req() req: Request, @Res() res: Response) {
-    const cookies = req.cookies;
-    if (!cookies?.refreshToken) {
+    const refreshToken =
+      req.cookies?.refreshToken ||
+      req.headers?.authorization?.replace('Bearer ', '');
+
+    if (!refreshToken) {
       throw new BadRequestException('Unauthorized');
     }
 
-    const result = await this.employeeService.refreshAccessToken(
-      cookies.refreshToken,
-    );
+    const result = await this.employeeService.refreshAccessToken(refreshToken);
 
-    // Update access token cookie
     res.cookie('accessToken', result.accessToken, {
       httpOnly: true,
       secure: this.isProduction(),
-      sameSite: 'strict',
-      maxAge: 24 * 60 * 60 * 1000, // 1 day
+      sameSite: 'lax',
+      maxAge: 24 * 60 * 60 * 1000,
       path: '/',
     });
 

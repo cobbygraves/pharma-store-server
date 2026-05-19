@@ -13,9 +13,10 @@ export class AuthContextInterceptor implements NestInterceptor {
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const request = context.switchToHttp().getRequest();
-    const accessToken = request.cookies?.accessToken;
+    const accessToken =
+      request.cookies?.accessToken ||
+      request.headers?.authorization?.replace('Bearer ', '');
 
-    // If there's an access token, verify it and attach decoded data to req.user
     if (accessToken) {
       const decoded = this.authService.verifyAccessToken(accessToken);
       if (decoded) {

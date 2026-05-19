@@ -19,7 +19,9 @@ export class EmployeeStatusGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
-    const accessToken = request.cookies?.accessToken;
+    const accessToken =
+      request.cookies?.accessToken ||
+      request.headers?.authorization?.replace('Bearer ', '');
 
     if (!accessToken) {
       throw new UnauthorizedException('Access token is missing');
