@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 import { Cron } from '@nestjs/schedule';
 import { Shop } from './schemas/shop.schema';
 import { CreateShopDto, UpdateShopDto } from './dto/shop.dto';
@@ -24,7 +24,7 @@ export class ShopService {
   ) {}
   async createShop(createShopDto: CreateShopDto, employerId: string) {
     const newShop = new this.shopModel({
-      id: uuidv4(),
+      id: randomUUID(),
       name: createShopDto.name,
       location: createShopDto.location,
       employerId,
@@ -106,7 +106,7 @@ export class ShopService {
       for (const shop of shopsWithSales) {
         const currentSalesAmount = parseFloat(shop.currentSales);
         if (currentSalesAmount > 0) {
-          const transactionId = uuidv4();
+          const transactionId = randomUUID();
           await this.transactionModel.create({
             id: transactionId,
             type: TransactionType.INCOME,

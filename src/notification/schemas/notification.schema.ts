@@ -1,10 +1,10 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 
 @Schema({ timestamps: true, toJSON: { virtuals: true } })
 export class Notification extends Document {
-  @Prop({ required: true, unique: true, default: () => uuidv4() })
+  @Prop({ required: true, unique: true, default: () => randomUUID() })
   id: string = '';
 
   @Prop({ required: true })

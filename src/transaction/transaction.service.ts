@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 import { Transaction } from './schemas/transaction.schema';
 import {
   CreateTransactionDto,
@@ -40,7 +40,7 @@ export class TransactionService {
     }
 
     const newTransaction = new this.transactionModel({
-      id: uuidv4(),
+      id: randomUUID(),
       description: transactionDto.description ?? 'Daily sales',
       type: transactionDto.type,
       amount: transactionDto.amount,

@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 import { Employee } from './schemas/employee.schema';
 import { Employer } from '../employer/schemas/employer.schema';
 import { EmployeeOtp } from './schemas/employee-otp.schema';
@@ -108,7 +108,7 @@ export class EmployeeService {
 
     // Create new employee
     const newEmployee = new this.employeeModel({
-      id: uuidv4(),
+      id: randomUUID(),
       username,
       mobile,
       shopId,
