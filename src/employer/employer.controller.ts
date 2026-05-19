@@ -55,7 +55,7 @@ export class EmployerController {
       path: '/',
     });
 
-    return res.json(result.user);
+    return res.json({ ...result.user, accessToken: result.accessToken });
   }
 
   @Post('register')
@@ -79,7 +79,7 @@ export class EmployerController {
       path: '/',
     });
 
-    return res.status(201).json(result.user);
+    return res.status(201).json({ ...result.user, accessToken: result.accessToken });
   }
 
   @Get('refresh-token')

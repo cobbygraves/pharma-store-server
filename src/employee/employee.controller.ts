@@ -72,7 +72,7 @@ export class EmployeeController {
       path: '/',
     });
     return res.json({
-      data: result.user,
+      data: { ...result.user, accessToken: result.accessToken },
     });
   }
 
