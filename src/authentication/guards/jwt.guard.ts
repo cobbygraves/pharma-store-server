@@ -12,7 +12,11 @@ export class JwtAuthGuard implements CanActivate {
 
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest();
-    const accessToken = request.cookies?.accessToken;
+
+    // Try cookie first, then Authorization header
+    const accessToken =
+      request.cookies?.accessToken ||
+      request.headers?.authorization?.replace('Bearer ', '');
 
     if (!accessToken) {
       throw new UnauthorizedException('Access token is missing');

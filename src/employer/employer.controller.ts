@@ -39,24 +39,23 @@ export class EmployerController {
   async login(@Body() loginDto: LoginDto, @Res() res: Response) {
     const result = await this.employerService.login(loginDto);
 
-    // Set cookies with security best practices
     res.cookie('accessToken', result.accessToken, {
       httpOnly: true,
       secure: this.isProduction(),
-      sameSite: 'strict',
-      maxAge: 24 * 60 * 60 * 1000, // 1 day
+      sameSite: 'lax',
+      maxAge: 24 * 60 * 60 * 1000,
       path: '/',
     });
 
     res.cookie('refreshToken', result.refreshToken, {
       httpOnly: true,
       secure: this.isProduction(),
-      sameSite: 'strict',
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
       path: '/',
     });
 
-    return res.json(result.user);
+    return res.json({ ...result.user, accessToken: result.accessToken });
   }
 
   @Post('register')
@@ -64,44 +63,43 @@ export class EmployerController {
   async register(@Body() registerDto: RegisterDto, @Res() res: Response) {
     const result = await this.employerService.register(registerDto);
 
-    // Set cookies with security best practices
     res.cookie('accessToken', result.accessToken, {
       httpOnly: true,
       secure: this.isProduction(),
-      sameSite: 'strict',
-      maxAge: 24 * 60 * 60 * 1000, // 1 day
+      sameSite: 'lax',
+      maxAge: 24 * 60 * 60 * 1000,
       path: '/',
     });
 
     res.cookie('refreshToken', result.refreshToken, {
       httpOnly: true,
       secure: this.isProduction(),
-      sameSite: 'strict',
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
       path: '/',
     });
 
-    return res.status(201).json(result.user);
+    return res.status(201).json({ ...result.user, accessToken: result.accessToken });
   }
 
   @Get('refresh-token')
   @HttpCode(HttpStatus.OK)
   async refreshToken(@Req() req: Request, @Res() res: Response) {
-    const cookies = req.cookies;
-    if (!cookies?.refreshToken) {
+    const refreshToken =
+      req.cookies?.refreshToken ||
+      req.headers?.authorization?.replace('Bearer ', '');
+
+    if (!refreshToken) {
       throw new BadRequestException('Unauthorized');
     }
 
-    const result = await this.employerService.refreshAccessToken(
-      cookies.refreshToken,
-    );
+    const result = await this.employerService.refreshAccessToken(refreshToken);
 
-    // Update access token cookie
     res.cookie('accessToken', result.accessToken, {
       httpOnly: true,
       secure: this.isProduction(),
-      sameSite: 'strict',
-      maxAge: 24 * 60 * 60 * 1000, // 1 day
+      sameSite: 'lax',
+      maxAge: 24 * 60 * 60 * 1000,
       path: '/',
     });
 
@@ -132,18 +130,10 @@ export class EmployerController {
   @UseGuards(JwtAuthGuard, SubscriptionGuard)
   @HttpCode(HttpStatus.OK)
   async getEmployees(@Req() req: Request) {
-    const cookies = req.cookies;
-    if (!cookies?.accessToken) {
-      throw new BadRequestException('Unauthorized');
-    }
-
-    // Verify access token and get employer ID from decoded token
-    // You may want to use a decorator here for cleaner code
-    const decoded = this.extractAndVerifyToken(cookies.accessToken);
-    if (!decoded) {
-      throw new BadRequestException('Forbidden');
-    }
-
+    const token = this.extractTokenFromRequest(req);
+    if (!token) throw new BadRequestException('Unauthorized');
+    const decoded = this.extractAndVerifyToken(token);
+    if (!decoded) throw new BadRequestException('Forbidden');
     return this.employerService.getEmployees(decoded.id);
   }
 
@@ -151,16 +141,10 @@ export class EmployerController {
   @UseGuards(JwtAuthGuard, SubscriptionGuard)
   @HttpCode(HttpStatus.OK)
   async getEmployee(@Param('id') employeeId: string, @Req() req: Request) {
-    const cookies = req.cookies;
-    if (!cookies?.accessToken) {
-      throw new BadRequestException('Unauthorized');
-    }
-
-    const decoded = this.extractAndVerifyToken(cookies.accessToken);
-    if (!decoded) {
-      throw new BadRequestException('Forbidden');
-    }
-
+    const token = this.extractTokenFromRequest(req);
+    if (!token) throw new BadRequestException('Unauthorized');
+    const decoded = this.extractAndVerifyToken(token);
+    if (!decoded) throw new BadRequestException('Forbidden');
     return this.employerService.getEmployee(decoded.id, employeeId);
   }
 
@@ -172,20 +156,18 @@ export class EmployerController {
     @Body() updateDto: UpdateEmployeeDto,
     @Req() req: Request,
   ) {
-    const cookies = req.cookies;
-    if (!cookies?.accessToken) {
-      throw new BadRequestException('Unauthorized');
-    }
+    const token = this.extractTokenFromRequest(req);
+    if (!token) throw new BadRequestException('Unauthorized');
+    const decoded = this.extractAndVerifyToken(token);
+    if (!decoded) throw new BadRequestException('Forbidden');
+    return this.employerService.updateEmployee(decoded.id, employeeId, updateDto);
+  }
 
-    const decoded = this.extractAndVerifyToken(cookies.accessToken);
-    if (!decoded) {
-      throw new BadRequestException('Forbidden');
-    }
-
-    return this.employerService.updateEmployee(
-      decoded.id,
-      employeeId,
-      updateDto,
+  private extractTokenFromRequest(req: Request): string | null {
+    return (
+      req.cookies?.accessToken ||
+      req.headers?.authorization?.replace('Bearer ', '') ||
+      null
     );
   }
 

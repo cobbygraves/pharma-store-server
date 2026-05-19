@@ -11,6 +11,7 @@ import {
 import { AuthModule } from '../authentication/auth/auth.module';
 import { SubscriptionModule } from '../subscription/subscription.module';
 import { SubscriptionGuard } from '../authentication/guards/subscription.guard';
+import { NotificationModule } from '../notification/notification.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { SubscriptionGuard } from '../authentication/guards/subscription.guard';
     ]),
     AuthModule,
     SubscriptionModule,
+    NotificationModule,
   ],
   providers: [ShopService, SubscriptionGuard],
   controllers: [ShopController],
