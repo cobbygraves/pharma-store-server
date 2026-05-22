@@ -18,6 +18,7 @@ export async function sendPushNotification(
   data?: any,
 ) {
   // First, check if it's a valid token
+  const { Expo } = await import('expo-server-sdk');
   const expo = new Expo();
 
   const validTokens = pushTokens.filter((token) => Expo.isExpoPushToken(token));
