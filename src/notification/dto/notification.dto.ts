@@ -1,5 +1,4 @@
 import { IsString, IsBoolean, IsOptional } from 'class-validator';
-
 export class CreateNotificationDto {
   @IsOptional()
   @IsString()
@@ -31,4 +30,9 @@ export class UpdateNotificationDto {
   @IsOptional()
   @IsBoolean()
   isRead?: boolean;
+}
+
+export class UpsertExpoTokenDto {
+  @IsString()
+  token: string = '';
 }

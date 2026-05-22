@@ -15,6 +15,7 @@ import {
 } from './dto/transaction.dto';
 import { Shop } from '../shop/schemas/shop.schema';
 import { Employee } from '../employee/schemas/employee.schema';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class TransactionService {
@@ -22,6 +23,7 @@ export class TransactionService {
     @InjectModel(Transaction.name) private transactionModel: Model<Transaction>,
     @InjectModel(Shop.name) private shopModel: Model<Shop>,
     @InjectModel(Employee.name) private employeeModel: Model<Employee>,
+    private eventEmitter: EventEmitter2,
   ) {}
 
   async createTransaction(
@@ -52,6 +54,9 @@ export class TransactionService {
     });
 
     await newTransaction.save();
+    this.eventEmitter.emit('transaction.created', {
+      employerId: shop.employerId,
+    });
     return newTransaction;
   }
 
