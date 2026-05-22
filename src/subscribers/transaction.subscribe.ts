@@ -15,21 +15,26 @@ export class TransactionSubscriber {
   ) {}
 
   @OnEvent('transaction.created')
-  handleTransactionCreatedEvent(employerId: string) {
-    this.expoTokenModel
-      .findOne({ employerId })
-      .then(async (expoToken) => {
-        if (!expoToken) return;
-        const employer = await this.employerModel.findById(employerId);
-        if (!employer) return;
-        sendPushNotification(
-          [expoToken.token],
-          'New Transaction',
-          `Hello ${employer.username}, you have a new transaction`,
-        );
-      })
-      .catch((err) => {
-        console.log(err);
+  async handleTransactionCreatedEvent(employer: { employerId: string }) {
+    try {
+      console.log('EmployerId: ', employer.employerId);
+      const expoToken = await this.expoTokenModel.findOne({
+        employerId: employer.employerId,
       });
+      if (!expoToken) return;
+
+      const employerData = await this.employerModel.findOne({
+        id: employer.employerId,
+      });
+      if (!employerData) return;
+
+      await sendPushNotification(
+        [expoToken.token],
+        'New Transaction',
+        `Hello ${employerData.username}, you have a new transaction`,
+      );
+    } catch (err) {
+      console.error('Error handling transaction.created event:', err);
+    }
   }
 }

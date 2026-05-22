@@ -54,7 +54,9 @@ export class TransactionService {
     });
 
     await newTransaction.save();
-    this.eventEmitter.emit('transaction.created', shop.employerId);
+    this.eventEmitter.emit('transaction.created', {
+      employerId: shop.employerId,
+    });
     return newTransaction;
   }
 
