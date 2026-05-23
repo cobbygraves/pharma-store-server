@@ -5,7 +5,8 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { Cron, CronExpression } from '@nestjs/schedule';
+import { Cron } from '@nestjs/schedule';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
   Subscription,
   SubscriptionPlan,
@@ -30,6 +31,7 @@ export class SubscriptionService {
     @InjectModel(Subscription.name)
     private subscriptionModel: Model<Subscription>,
     @InjectModel(Employer.name) private employerModel: Model<Employer>,
+    private eventEmitter: EventEmitter2,
   ) {}
 
   // Called on employer registration to start free trial
@@ -67,11 +69,20 @@ export class SubscriptionService {
 
     const subscription = await this.subscriptionModel.findOneAndUpdate(
       { employerId },
-      { plan, status: SubscriptionStatus.ACTIVE, startDate, endDate, amountPaid },
+      {
+        plan,
+        status: SubscriptionStatus.ACTIVE,
+        startDate,
+        endDate,
+        amountPaid,
+      },
       { new: true, upsert: true },
     );
 
-    return { message: 'Subscription activated successfully', data: subscription };
+    return {
+      message: 'Subscription activated successfully',
+      data: subscription,
+    };
   }
 
   async getStatus(employerId: string) {
@@ -98,15 +109,43 @@ export class SubscriptionService {
     }));
   }
 
-  // Runs every day at midnight to expire subscriptions
-  @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)
+  // Runs every 3 days to check subscription status and emit events for subscriptions due soon
+  @Cron('0 0 */3 * *')
   async expireSubscriptions() {
-    await this.subscriptionModel.updateMany(
-      {
-        endDate: { $lt: new Date() },
-        status: { $ne: SubscriptionStatus.EXPIRED },
-      },
-      { status: SubscriptionStatus.EXPIRED },
-    );
+    const now = new Date();
+    const sevenDaysLater = new Date();
+    sevenDaysLater.setDate(sevenDaysLater.getDate() + 7);
+    const employerIds: { id: string; expired: boolean }[] = [];
+
+    // Get all subscriptions to check
+    const subscriptions = await this.subscriptionModel.find({
+      status: { $ne: SubscriptionStatus.EXPIRED },
+    });
+
+    for (const subscription of subscriptions) {
+      if (!subscription.endDate) continue;
+
+      const daysLeft = Math.ceil(
+        (subscription.endDate.getTime() - now.getTime()) /
+          (1000 * 60 * 60 * 24),
+      );
+
+      // If subscription has expired
+      if (daysLeft <= 0) {
+        await this.subscriptionModel.updateOne(
+          { _id: subscription._id },
+          { status: SubscriptionStatus.EXPIRED },
+        );
+        employerIds.push({ id: subscription.employerId, expired: true });
+      }
+      // If subscription is expiring within 7 days (but not expired)
+      else if (daysLeft <= 7) {
+        employerIds.push({
+          id: subscription.employerId,
+          expired: false,
+        });
+      }
+      this.eventEmitter.emit('subscription:due', employerIds);
+    }
   }
 }
