@@ -2,13 +2,18 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { randomUUID } from 'crypto';
+import { Cron } from '@nestjs/schedule';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Product } from './schemas/product.schema';
 import { CreateProductDto, UpdateProductDto } from './dto/product.dto';
+import { Shop } from '../shop/schemas/shop.schema';
 
 @Injectable()
 export class ProductService {
   constructor(
     @InjectModel(Product.name) private productModel: Model<Product>,
+    @InjectModel(Shop.name) private shopModel: Model<Shop>,
+    private eventEmitter: EventEmitter2,
   ) {}
 
   async createProduct(createProductDto: CreateProductDto) {
@@ -77,5 +82,64 @@ export class ProductService {
       message: 'Product updated successfully',
       data: product,
     };
+  }
+
+  // Runs every 3 days to check for low stock products
+  @Cron('0 0 */3 * *')
+  async checkLowStockProducts() {
+    try {
+      // Find all products with quantity <= 3
+      const lowStockProducts = await this.productModel.find({
+        quantity: { $lte: 3 },
+      });
+
+      if (lowStockProducts.length === 0) {
+        console.log('No low stock products found');
+        return;
+      }
+
+      // Get unique shop IDs
+      const shopIds = [
+        ...new Set(lowStockProducts.map((product) => product.shopId)),
+      ];
+
+      // Fetch shops with employer information
+      const shops = await this.shopModel.find({
+        id: { $in: shopIds },
+      });
+
+      // Create a map for quick shop lookup
+      const shopMap = new Map(shops.map((shop) => [shop.id, shop]));
+
+      // Prepare product data with employer info
+      const productsWithEmployerInfo = lowStockProducts
+        .map((product) => {
+          const shop = shopMap.get(product.shopId);
+          if (!shop) return null;
+
+          return {
+            productId: product.id,
+            productName: product.name,
+            quantity: product.quantity,
+            shopId: product.shopId,
+            employerId: shop.employerId,
+          };
+        })
+        .filter((item) => item !== null);
+
+      if (productsWithEmployerInfo.length === 0) {
+        console.log('No shops found for low stock products');
+        return;
+      }
+
+      // Emit event with low stock product info
+      this.eventEmitter.emit('product:low-stock', productsWithEmployerInfo);
+
+      console.log(
+        `Found ${productsWithEmployerInfo.length} low stock products across ${shopIds.length} shops`,
+      );
+    } catch (error) {
+      console.error('Error in checkLowStockProducts cron job:', error);
+    }
   }
 }
