@@ -115,7 +115,8 @@ export class SubscriptionService {
     const now = new Date();
     const sevenDaysLater = new Date();
     sevenDaysLater.setDate(sevenDaysLater.getDate() + 7);
-    const employerIds: { id: string; expired: boolean }[] = [];
+    const employerIds: { id: string; expired: boolean; daysLeft?: number }[] =
+      [];
 
     // Get all subscriptions to check
     const subscriptions = await this.subscriptionModel.find({
@@ -143,6 +144,7 @@ export class SubscriptionService {
         employerIds.push({
           id: subscription.employerId,
           expired: false,
+          daysLeft: daysLeft,
         });
       }
       this.eventEmitter.emit('subscription:due', employerIds);
