@@ -13,6 +13,7 @@ import {
   ExpoToken,
   ExpoTokenSchema,
 } from '../notification/schemas/expo-token.schema';
+import { NotificationModule } from '../notification/notification.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import {
       { name: ExpoToken.name, schema: ExpoTokenSchema },
     ]),
     AuthModule,
+    NotificationModule,
   ],
   controllers: [SubscriptionController],
   providers: [SubscriptionService, SubscriptionSubscriber],
