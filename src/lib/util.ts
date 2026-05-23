@@ -12,7 +12,7 @@ export function generateOtp(): number {
 }
 
 export async function sendPushNotification(
-  pushTokens: [string],
+  pushTokens: string[],
   messageTitle: string,
   messageBody: string,
   data?: any,
