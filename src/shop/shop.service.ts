@@ -11,6 +11,7 @@ import {
 } from '../transaction/schemas/transaction.schema';
 import { Employee } from '../employee/schemas/employee.schema';
 import { NotificationService } from '../notification/notification.service';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class ShopService {
@@ -21,6 +22,7 @@ export class ShopService {
     @InjectModel(Transaction.name) private transactionModel: Model<Transaction>,
     @InjectModel(Employee.name) private employeeModel: Model<Employee>,
     private notificationService: NotificationService,
+    private eventEmitter: EventEmitter2,
   ) {}
   async createShop(createShopDto: CreateShopDto, employerId: string) {
     const newShop = new this.shopModel({
@@ -118,14 +120,18 @@ export class ShopService {
             employerId: shop.employerId,
             description: `Daily sales`,
           });
-          
+
           // Create notification for the transaction
           await this.notificationService.create({
             employerId: shop.employerId,
             title: 'Transaction',
             message: `Daily sales transaction created for ${shop.name} - Amount: $${currentSalesAmount}`,
           });
-          
+
+          this.eventEmitter.emit('transaction.created', {
+            employerId: shop.employerId,
+          });
+
           console.log(
             `Created transaction for shop ${shop.name} with amount ${currentSalesAmount}`,
           );
