@@ -40,7 +40,10 @@ export class ReceiptService {
       employeeId,
       shopId,
       products: receiptDto.products,
-      shop: shop.name,
+      shop: {
+        name: shop.name,
+        location: shop.location,
+      },
       employee: employee.username,
     });
 

@@ -3,6 +3,14 @@ import { Document } from 'mongoose';
 import { ShopSchema } from '@/src/shop/schemas/shop.schema';
 import { EmployeeSchema } from '@/src/employee/schemas/employee.schema';
 
+export class EmbeddedShop {
+  @Prop({ required: true })
+  name: string = '';
+
+  @Prop({ required: true })
+  location: string = '';
+}
+
 @Schema({ timestamps: true })
 export class Receipt extends Document {
   @Prop({ required: true, unique: true })
@@ -18,7 +26,7 @@ export class Receipt extends Document {
   employeeId: string = '';
 
   @Prop()
-  shop?: string;
+  shop?: EmbeddedShop;
 
   @Prop()
   employee?: string;
