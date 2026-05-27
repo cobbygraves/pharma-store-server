@@ -59,9 +59,13 @@ export class EmployeeService {
     }
 
     // Check employer subscription
-    const hasAccess = await this.subscriptionService.checkAccess(employerData.id as string);
+    const hasAccess = await this.subscriptionService.checkAccess(
+      employerData.id as string,
+    );
     if (!hasAccess) {
-      throw new UnauthorizedException('Service unavailable. Employer subscription has expired.');
+      throw new UnauthorizedException(
+        'Service unavailable. Employer subscription has expired.',
+      );
     }
 
     // Generate and save OTP as string
@@ -77,7 +81,7 @@ export class EmployeeService {
       const data = {
         sender: 'PharmaStore',
         message: `Your login verification code is: ${otpCode}. Valid for 5 minutes. Do not share this code with anyone.
-`,
+    `,
         recipient: [mobile],
         is_schedule: false,
         schedule_date: '',

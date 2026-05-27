@@ -116,7 +116,7 @@ export class EmployeeController {
   }
 
   @Get('shop/:shopId')
-  @UseGuards(JwtAuthGuard, EmployerSubscriptionGuard)
+  @UseGuards(JwtAuthGuard)
   async getEmployeesByShop(@Param('shopId') shopId: string) {
     return this.employeeService.getEmployeesByShop(shopId);
   }
