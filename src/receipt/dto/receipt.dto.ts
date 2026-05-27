@@ -4,7 +4,7 @@ import {
   IsOptional,
   IsDateString,
 } from 'class-validator';
-import { PartialType } from '@nestjs/mapped-types';
+
 import { PaginationDto } from '../../app.dto';
 
 export class CreateReceiptDto {

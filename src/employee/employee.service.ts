@@ -77,30 +77,28 @@ export class EmployeeService {
       otpCode,
       expiresAt,
     });
-    //     try {
-    //       const data = {
-    //         sender: 'PharmaStore',
-    //         message: `Your login verification code is: ${otpCode}. Valid for 5 minutes. Do not share this code with anyone.
-    // `,
-    //         recipient: [mobile],
-    //         is_schedule: false,
-    //         schedule_date: '',
-    //       };
+    try {
+      const data = {
+        sender: 'PharmaStore',
+        message: `Your login verification code is: ${otpCode}. Valid for 5 minutes. Do not share this code with anyone.
+    `,
+        recipient: [mobile],
+        is_schedule: false,
+        schedule_date: '',
+      };
 
-    //       await axios.post(
-    //         `https://api.mnotify.com/api/sms/quick?key=${this.configService.get<string>('MNOTIFY_API_KEY')}`,
-    //         data,
-    //         {
-    //           headers: { 'Content-Type': 'application/json' },
-    //         },
-    //       );
+      await axios.post(
+        `https://api.mnotify.com/api/sms/quick?key=${this.configService.get<string>('MNOTIFY_API_KEY')}`,
+        data,
+        {
+          headers: { 'Content-Type': 'application/json' },
+        },
+      );
 
-    //       return { message: 'OTP sent successfully' };
-    //     } catch (error) {
-    //       throw new InternalServerErrorException('Failed to send OTP');
-    //     }
-
-    return { message: 'OTP sent successfully' };
+      return { message: 'OTP sent successfully' };
+    } catch (error) {
+      throw new InternalServerErrorException('Failed to send OTP');
+    }
   }
 
   async register(registerDto: RegisterDto, employerId: string) {
