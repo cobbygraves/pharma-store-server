@@ -90,7 +90,7 @@ export class ProductService {
     try {
       // Find all products with quantity <= 3
       const lowStockProducts = await this.productModel.find({
-        quantity: { $lte: 3 },
+        quantity: { $gt: 0, $lte: 3 },
       });
 
       if (lowStockProducts.length === 0) {
