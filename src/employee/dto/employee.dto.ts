@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty } from 'class-validator';
+import { IsString, IsNotEmpty, IsBoolean } from 'class-validator';
 
 export class RegisterDto {
   @IsString()
@@ -12,6 +12,9 @@ export class RegisterDto {
   @IsString()
   @IsNotEmpty()
   shopId: string = '';
+
+  @IsBoolean()
+  viewLogs: boolean = false;
 }
 
 export class VerifyOtpDto {

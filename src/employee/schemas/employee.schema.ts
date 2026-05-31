@@ -19,6 +19,9 @@ export class Employee extends Document {
   @Prop({ default: 'EMPLOYEE' })
   role: string = 'EMPLOYEE';
 
+  @Prop({ default: false })
+  viewLogs: boolean = false;
+
   @Prop({ required: true })
   employerId: string = '';
 
