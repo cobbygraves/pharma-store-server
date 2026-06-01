@@ -14,7 +14,7 @@ export class RegisterDto {
   shopId: string = '';
 
   @IsBoolean()
-  viewLogs: boolean = false;
+  viewStock: boolean = false;
 }
 
 export class VerifyOtpDto {

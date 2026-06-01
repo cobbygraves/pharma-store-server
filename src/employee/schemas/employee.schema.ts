@@ -20,7 +20,7 @@ export class Employee extends Document {
   role: string = 'EMPLOYEE';
 
   @Prop({ default: false })
-  viewLogs: boolean = false;
+  viewStock: boolean = false;
 
   @Prop({ required: true })
   employerId: string = '';
