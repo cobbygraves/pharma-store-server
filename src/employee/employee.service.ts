@@ -102,7 +102,7 @@ export class EmployeeService {
   }
 
   async register(registerDto: RegisterDto, employerId: string) {
-    const { mobile, username, shopId, viewStock } = registerDto;
+    const { mobile, username, shopId, viewStock, viewSales } = registerDto;
 
     // Check if employee already exists
     const existingEmployee = await this.employeeModel.findOne({ mobile });
@@ -117,6 +117,7 @@ export class EmployeeService {
       mobile,
       shopId,
       viewStock,
+      viewSales,
       employerId: employerId,
     });
 

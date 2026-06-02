@@ -24,6 +24,11 @@ export class CreateProductDto {
   @IsString()
   @IsNotEmpty()
   shopId: string = '';
+
+  @IsNumber()
+  @IsPositive()
+  @IsNotEmpty()
+  lowStockAlert: number = 3;
 }
 
 export class UpdateProductDto extends PartialType(CreateProductDto) {}

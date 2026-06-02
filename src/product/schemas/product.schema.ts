@@ -21,6 +21,9 @@ export class Product extends Document {
   @Prop({ required: true })
   shopId: string = '';
 
+  @Prop({ required: true, default: 3 })
+  lowStockAlert: number = 3;
+
   @Prop({ default: () => new Date() })
   createdAt: Date = new Date();
 
