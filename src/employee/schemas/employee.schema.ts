@@ -22,6 +22,9 @@ export class Employee extends Document {
   @Prop({ default: false })
   viewStock: boolean = false;
 
+  @Prop({ default: false })
+  viewSales: boolean = false;
+
   @Prop({ required: true })
   employerId: string = '';
 

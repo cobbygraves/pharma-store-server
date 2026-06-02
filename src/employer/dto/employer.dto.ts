@@ -65,7 +65,7 @@ export class UpdateEmployeeDto {
 
   @IsString()
   shopId?: string;
-
+  viewSales?: boolean;
   viewStock?: boolean;
 
   isActive?: boolean;
