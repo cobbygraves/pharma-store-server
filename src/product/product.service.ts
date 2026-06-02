@@ -88,10 +88,11 @@ export class ProductService {
   @Cron('0 0 */3 * *')
   async checkLowStockProducts() {
     try {
-      // Find all products with quantity <= 3
-      const lowStockProducts = await this.productModel.find({
-        quantity: { $gt: 0, $lte: 3 },
-      });
+      // Find all products where quantity <= lowStockAlert
+      const allProducts = await this.productModel.find();
+      const lowStockProducts = allProducts.filter(
+        (product) => product.quantity <= product.lowStockAlert,
+      );
 
       if (lowStockProducts.length === 0) {
         console.log('No low stock products found');
@@ -121,6 +122,7 @@ export class ProductService {
             productId: product.id,
             productName: product.name,
             quantity: product.quantity,
+            lowStockAlert: product.lowStockAlert,
             shopId: product.shopId,
             employerId: shop.employerId,
           };
