@@ -19,27 +19,12 @@ export class EmployeeStatusGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
-    const accessToken =
-      request.cookies?.accessToken ||
-      request.headers?.authorization?.replace('Bearer ', '');
-
-    if (!accessToken) {
-      throw new UnauthorizedException('Access token is missing');
-    }
-
-    // Check if token is blacklisted
-    if (this.authService.isTokenBlacklisted(accessToken)) {
-      throw new UnauthorizedException('Token has been invalidated');
-    }
-
-    const decoded = this.authService.verifyAccessToken(accessToken);
-    if (!decoded) {
-      throw new UnauthorizedException('Invalid or expired token');
-    }
 
     // Check if user is an employee and if they're disabled
-    if (decoded.role === 'EMPLOYEE') {
-      const employee = await this.employeeModel.findOne({ id: decoded.id });
+    if (request.user.role === 'EMPLOYEE') {
+      const employee = await this.employeeModel.findOne({
+        id: request.user.id,
+      });
 
       if (!employee) {
         throw new UnauthorizedException('Employee not found');
@@ -51,8 +36,6 @@ export class EmployeeStatusGuard implements CanActivate {
       }
     }
 
-    // Attach user to request
-    request.user = decoded;
     return true;
   }
 }
