@@ -91,7 +91,8 @@ export class ProductService {
       // Find all products where quantity <= lowStockAlert
       const allProducts = await this.productModel.find();
       const lowStockProducts = allProducts.filter(
-        (product) => product.quantity <= product.lowStockAlert,
+        (product) =>
+          product.quantity > 0 && product.quantity <= product.lowStockAlert,
       );
 
       if (lowStockProducts.length === 0) {
