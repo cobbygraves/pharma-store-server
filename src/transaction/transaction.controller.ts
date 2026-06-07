@@ -40,8 +40,7 @@ export class TransactionController {
   }
 
   @Post()
-  @UseGuards(JwtAuthGuard)
-  @UseGuards(EmployeeStatusGuard)
+  @UseGuards(JwtAuthGuard, EmployeeStatusGuard)
   @HttpCode(201)
   async createTransaction(
     @Body() createTransactionDto: CreateTransactionDto,
