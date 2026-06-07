@@ -21,8 +21,7 @@ export class ReceiptController {
   constructor(private readonly receiptService: ReceiptService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard)
-  @UseGuards(EmployeeStatusGuard)
+  @UseGuards(JwtAuthGuard, EmployeeStatusGuard)
   @HttpCode(201)
   async createReceipt(
     @Body() createReceiptDto: CreateReceiptDto,
