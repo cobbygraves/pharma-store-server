@@ -73,6 +73,7 @@ export class TransactionController {
   }
 
   @Get('employee/:employeeId')
+  @UseGuards(JwtAuthGuard, EmployeeStatusGuard)
   async getTransactionsByEmployee(@Param('employeeId') employeeId: string) {
     const transactions =
       await this.transactionService.getTransactionsByEmployee(employeeId);

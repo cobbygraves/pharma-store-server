@@ -12,14 +12,10 @@ import { UserDto } from './app.dto';
 import { JwtAuthGuard } from './authentication/guards/jwt.guard';
 import { AuthService } from './authentication/auth/auth.service';
 import type { Response } from 'express';
-import { ConfigService } from '@nestjs/config';
 
 @Controller()
 export class AppController {
-  constructor(
-    private authService: AuthService,
-    private configService: ConfigService,
-  ) {}
+  constructor(private authService: AuthService) {}
 
   @Get('/')
   getServerStatus(): string {
