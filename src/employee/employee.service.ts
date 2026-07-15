@@ -106,22 +106,35 @@ export class EmployeeService {
 
     // Check if employee already exists
     const existingEmployee = await this.employeeModel.findOne({ mobile });
-    if (existingEmployee) {
-      throw new ConflictException('User already exists');
+    if (existingEmployee && existingEmployee.isActive) {
+      throw new ConflictException(
+        'User already exists with an active employer',
+      );
     }
 
-    // Create new employee
-    const newEmployee = new this.employeeModel({
-      id: randomUUID(),
-      username,
-      mobile,
-      shopId,
-      viewStock,
-      viewSales,
-      employerId: employerId,
-    });
+    if (existingEmployee) {
+      existingEmployee.username = username;
+      existingEmployee.shopId = shopId;
+      existingEmployee.viewStock = viewStock;
+      existingEmployee.viewSales = viewSales;
+      existingEmployee.employerId = employerId;
+      existingEmployee.isActive = true;
+      await existingEmployee.save();
+    } else {
+      // Create new employee
+      const newEmployee = new this.employeeModel({
+        id: randomUUID(),
+        username,
+        mobile,
+        shopId,
+        viewStock,
+        viewSales,
+        employerId: employerId,
+      });
 
-    await newEmployee.save();
+      await newEmployee.save();
+    }
+
     return { message: 'Employee created successfully' };
   }
 
