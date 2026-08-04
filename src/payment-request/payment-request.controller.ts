@@ -63,4 +63,13 @@ export class PaymentRequestController {
     const user = req.user as any;
     return this.paymentRequestService.authorizePaymentRequest(id, user.id);
   }
+
+  // Rejected rather than paid — no receipt, no stock movement.
+  @Delete(':id/decline')
+  @UseGuards(JwtAuthGuard, EmployeeStatusGuard)
+  @HttpCode(HttpStatus.OK)
+  async declinePaymentRequest(@Param('id') id: string, @Req() req: Request) {
+    const user = req.user as any;
+    return this.paymentRequestService.declinePaymentRequest(id, user.id);
+  }
 }
