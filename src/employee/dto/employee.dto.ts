@@ -18,6 +18,9 @@ export class RegisterDto {
 
   @IsBoolean()
   viewSales: boolean = false;
+
+  @IsBoolean()
+  authorizePayment: boolean = false;
 }
 
 export class VerifyOtpDto {

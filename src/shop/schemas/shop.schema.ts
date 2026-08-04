@@ -12,6 +12,9 @@ export class Shop extends Document {
   @Prop({ required: true })
   name: string = '';
 
+  @Prop({ default: false })
+  hasPaymentAuthorization: boolean = false;
+
   @Prop({ required: true })
   location: string = '';
 

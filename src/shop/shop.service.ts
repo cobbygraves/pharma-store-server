@@ -29,6 +29,7 @@ export class ShopService {
       id: randomUUID(),
       name: createShopDto.name,
       location: createShopDto.location,
+      hasPaymentAuthorization: createShopDto.hasPaymentAuthorization ?? false,
       employerId,
     });
 
@@ -70,18 +71,22 @@ export class ShopService {
 
   async updateShop(id: string, updateShopDto: UpdateShopDto) {
     const shop = await this.shopModel.findOne({ id });
-    let updatedSales = '';
     if (!shop) {
       throw new NotFoundException('Shop not found');
     }
     if (updateShopDto.paymentAmount) {
-      updatedSales = (
+      // A sale: add the amount to the running total.
+      updateShopDto.currentSales = (
         parseFloat(shop.currentSales) + parseFloat(updateShopDto.paymentAmount)
       ).toString();
-      updateShopDto.currentSales = updatedSales;
-    } else {
+    } else if (updateShopDto.isSalesOpen === true) {
+      // Opening a new sales day: start the total from zero.
       updateShopDto.currentSales = '0';
     }
+    // Any other update (e.g. toggling hasPaymentAuthorization) leaves
+    // currentSales untouched — resetting it here would wipe the day's sales.
+
+    delete updateShopDto.paymentAmount;
 
     const updatedShop = await this.shopModel.findOneAndUpdate(
       { id },

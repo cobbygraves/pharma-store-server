@@ -67,6 +67,7 @@ export class UpdateEmployeeDto {
   shopId?: string;
   viewSales?: boolean;
   viewStock?: boolean;
+  authorizePayment?: boolean;
 
   isActive?: boolean;
 
