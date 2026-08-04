@@ -1,12 +1,13 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { randomUUID } from 'crypto';
+import { randomBytes, randomUUID } from 'crypto';
 import { PaymentRequest } from './schemas/payment-request.schema';
 import { CreatePaymentRequestDto } from './dto/payment-request.dto';
 import { Shop } from '../shop/schemas/shop.schema';
@@ -22,15 +23,27 @@ export class PaymentRequestService {
   ) {}
 
   /**
+   * Six uppercase hex digits, e.g. `A3F91C`. The requesting employee writes it
+   * down for the purchaser, who reads it back to whoever authorizes the payment,
+   * so it has to be short and unambiguous when handwritten.
+   *
    * Receipts derive their code from a per-shop document count, but payment
    * requests are deleted once authorized, so a count would go backwards and
-   * reissue codes that already existed. Timestamp + random keeps codes unique
-   * for the lifetime of the collection.
+   * reissue codes that already existed. Random avoids that. 16.7M combinations
+   * against a handful of live requests makes a clash unlikely, and the retry
+   * covers it rather than letting the unique index reject the request.
    */
-  private generateCode(): string {
-    const stamp = Date.now().toString(36).slice(-4).toUpperCase();
-    const random = randomUUID().replace(/-/g, '').slice(0, 4).toUpperCase();
-    return `AUTH-${stamp}${random}`;
+  private async generateCode(): Promise<string> {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const code = randomBytes(3).toString('hex').toUpperCase();
+
+      const taken = await this.paymentRequestModel.exists({ code });
+      if (!taken) return code;
+    }
+
+    throw new ConflictException(
+      'Could not allocate a payment request code, please try again',
+    );
   }
 
   async createPaymentRequest(
@@ -54,7 +67,7 @@ export class PaymentRequestService {
 
     const newPaymentRequest = new this.paymentRequestModel({
       id: randomUUID(),
-      code: this.generateCode(),
+      code: await this.generateCode(),
       employeeId,
       shopId,
       products: paymentRequestDto.products,
@@ -98,10 +111,11 @@ export class PaymentRequestService {
   }
 
   /**
-   * Clears a request once the client has taken payment and issued the receipt,
-   * so it drops off the authorize list.
+   * Gate shared by both outcomes of a request — authorized or declined. Either
+   * way the request is removed, and either way only an employee holding
+   * `authorizePayment` in the same shop may do it.
    */
-  async authorizePaymentRequest(id: string, employeeId: string) {
+  private async assertMayDecide(id: string, employeeId: string) {
     // Read the permission from the database rather than the access token, so a
     // freshly granted permission works without the employee re-logging in.
     const employee = await this.employeeModel.findOne({ id: employeeId });
@@ -122,8 +136,31 @@ export class PaymentRequestService {
       throw new ForbiddenException('Payment request belongs to another shop');
     }
 
+    return paymentRequest;
+  }
+
+  /**
+   * Clears a request once the client has taken payment and issued the receipt,
+   * so it drops off the authorize list.
+   */
+  async authorizePaymentRequest(id: string, employeeId: string) {
+    await this.assertMayDecide(id, employeeId);
+
     await this.paymentRequestModel.deleteOne({ id });
 
     return { message: 'Payment request authorized successfully' };
+  }
+
+  /**
+   * Rejects a request outright: no payment is taken and no receipt is issued,
+   * the request simply stops being pending. The cart is not kept, so declining
+   * asks the selling employee to start over.
+   */
+  async declinePaymentRequest(id: string, employeeId: string) {
+    await this.assertMayDecide(id, employeeId);
+
+    await this.paymentRequestModel.deleteOne({ id });
+
+    return { message: 'Payment request declined successfully' };
   }
 }
