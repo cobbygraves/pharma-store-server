@@ -6,7 +6,7 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { randomUUID } from 'crypto';
-import { Transaction } from './schemas/transaction.schema';
+import { Transaction, TransactionType } from './schemas/transaction.schema';
 import {
   CreateTransactionDto,
   DashboardTransactionDto,
@@ -177,7 +177,7 @@ export class TransactionService {
       : { employerId, createdAt: { $gte: start, $lte: end } };
 
     const skip = (currentPage - 1) * limit;
-    const [total, data] = await Promise.all([
+    const [total, data, totals] = await Promise.all([
       this.transactionModel.countDocuments(baseQuery),
       this.transactionModel
         .find(baseQuery)
@@ -185,19 +185,20 @@ export class TransactionService {
         .skip(skip)
         .limit(limit)
         .lean(),
+      // Totals must cover every transaction in range, not just the page of
+      // `limit` documents returned above, so they are aggregated in the database.
+      this.transactionModel.aggregate<{ _id: TransactionType; total: number }>([
+        { $match: baseQuery },
+        { $group: { _id: '$type', total: { $sum: '$amount' } } },
+      ]),
     ]);
     transactions = data;
 
-    let totalIncome = 0;
-    let totalExpense = 0;
+    const sumFor = (type: TransactionType) =>
+      totals.find((entry) => entry._id === type)?.total ?? 0;
 
-    transactions.forEach((transaction) => {
-      if (transaction.type === 'INCOME') {
-        totalIncome += transaction.amount;
-      } else if (transaction.type === 'EXPENSE') {
-        totalExpense += transaction.amount;
-      }
-    });
+    const totalIncome = sumFor(TransactionType.INCOME);
+    const totalExpense = sumFor(TransactionType.EXPENSE);
 
     return {
       transactions,
