@@ -1,17 +1,15 @@
-import {
-  Controller,
-  Post,
-  Get,
-  Body,
-  Req,
-  UseGuards,
-  HttpCode,
-} from '@nestjs/common';
+import { Controller, Get, Req, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
 import { SubscriptionService } from './subscription.service';
-import { CreateSubscriptionDto } from './dto/subscription.dto';
 import { JwtAuthGuard } from '../authentication/guards/jwt.guard';
-import { Employer } from '../employer/schemas/employer.schema';
+
+/**
+ * Activation lives behind POST /payment/verify only. There used to be a plain
+ * `POST /subscription` here that took `{ plan, amountPaid }` from the request
+ * body and activated it, so any signed-in employer could grant themselves a
+ * 12-month PREMIUM plan without paying. Nothing but that handler called
+ * SubscriptionService.subscribe from the outside, so it is gone.
+ */
 
 @Controller('subscription')
 export class SubscriptionController {
@@ -20,14 +18,6 @@ export class SubscriptionController {
   @Get('plans')
   getPlans() {
     return { data: this.subscriptionService.getPlanPricing() };
-  }
-
-  @Post()
-  @UseGuards(JwtAuthGuard)
-  @HttpCode(200)
-  async subscribe(@Body() dto: CreateSubscriptionDto, @Req() req: Request) {
-    const user = req.user as Employer;
-    return this.subscriptionService.subscribe(user.id, dto);
   }
 
   @Get('status')

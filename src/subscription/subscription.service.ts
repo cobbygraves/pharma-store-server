@@ -57,7 +57,10 @@ export class SubscriptionService {
     const { months, discount } = PLAN_CONFIG[plan];
     const expectedAmount = BASE_MONTHLY_PRICE * months * (1 - discount);
 
-    if (amountPaid < expectedAmount) {
+    // Compared in minor units: a price like 202.5 is not exactly representable
+    // as a float, so a customer who paid the correct amount to the pesewa could
+    // otherwise be rejected by a hair after their card had already been charged.
+    if (Math.round(amountPaid * 100) < Math.round(expectedAmount * 100)) {
       throw new BadRequestException(
         `Insufficient amount. Expected ${expectedAmount} for ${plan} plan`,
       );

@@ -1,9 +1,10 @@
 import {
   IsString,
   IsNotEmpty,
+  IsBoolean,
+  IsEmail,
   MinLength,
   IsOptional,
-  isEmail,
 } from 'class-validator';
 import { PartialType, PickType } from '@nestjs/mapped-types';
 export class RegisterDto {
@@ -15,9 +16,9 @@ export class RegisterDto {
   @IsNotEmpty()
   username: string = '';
 
-  @IsString()
+  @IsEmail()
   @IsOptional()
-  email: string = '';
+  email?: string;
 
   @IsString()
   @IsNotEmpty()
@@ -59,17 +60,46 @@ export class ResetPinDto {
   confirmPin: string = '';
 }
 
+/**
+ * Lets an employer put an email on an account that has none. Needed because
+ * Paystack will not open a checkout without one, and accounts created before
+ * the email was persisted have nothing on file.
+ */
+export class UpdateEmployerEmailDto {
+  @IsEmail()
+  @IsNotEmpty()
+  email: string = '';
+}
+
+// Every field needs a decorator: `whitelist: true` strips properties that have
+// none, and these five had none, so an employee's permissions would have been
+// dropped from the request without any error.
 export class UpdateEmployeeDto {
   @IsString()
+  @IsOptional()
   username?: string;
 
   @IsString()
+  @IsOptional()
   shopId?: string;
+
+  @IsBoolean()
+  @IsOptional()
   viewSales?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
   viewStock?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
   authorizePayment?: boolean;
 
+  @IsBoolean()
+  @IsOptional()
   isActive?: boolean;
 
+  @IsString()
+  @IsOptional()
   role?: string;
 }

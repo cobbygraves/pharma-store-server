@@ -28,10 +28,10 @@ export class ShopReceiptFilterDto extends PaginationDto {
   shopId?: string;
 
   @IsDateString()
-  @IsNotEmpty()
-  startDate: string = '';
+  @IsOptional()
+  startDate?: string;
 
   @IsDateString()
-  @IsNotEmpty()
-  endDate: string = '';
+  @IsOptional()
+  endDate?: string;
 }

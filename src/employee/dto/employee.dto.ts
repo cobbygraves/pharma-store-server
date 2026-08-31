@@ -38,6 +38,9 @@ export class ToggleActivationDto {
   @IsNotEmpty()
   id: string = '';
 
+  // No initializer on purpose: the service derives `isActive` from `!status`,
+  // so defaulting a missing value would quietly pick an answer.
+  @IsBoolean()
   @IsNotEmpty()
-  status: boolean = true;
+  status: boolean;
 }

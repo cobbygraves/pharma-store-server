@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsNumber, IsPositive } from 'class-validator';
+import { IsString, IsNotEmpty, IsNumber, IsPositive, Min } from 'class-validator';
 import { PartialType } from '@nestjs/mapped-types';
 
 export class CreateProductDto {
@@ -7,13 +7,11 @@ export class CreateProductDto {
   name: string = '';
 
   @IsNumber()
-  @IsPositive()
-  @IsNotEmpty()
+  @Min(0)
   quantity: number = 0;
 
   @IsNumber()
-  @IsPositive()
-  @IsNotEmpty()
+  @Min(0)
   costPrice: number = 0;
 
   @IsNumber()

@@ -4,8 +4,8 @@ import { Document } from 'mongoose';
 export enum SubscriptionPlan {
   REGULAR = 'REGULAR', // 1 month
   SILVER = 'SILVER', // 3 months, 10% off
-  GOLD = 'GOLD', // 6 months, 30% off
-  PREMIUM = 'PREMIUM', // 12 months, 50% off
+  GOLD = 'GOLD', // 6 months, 25% off
+  PREMIUM = 'PREMIUM', // 12 months, 40% off
 }
 
 export enum SubscriptionStatus {

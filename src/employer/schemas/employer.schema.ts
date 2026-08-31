@@ -12,6 +12,12 @@ export class Employer extends Document {
   @Prop({ required: true })
   username: string = '';
 
+  // Paystack refuses a checkout without an email, so this is what the
+  // subscription flow bills against. Optional because employees of an older
+  // account signed up before it was collected.
+  @Prop({ lowercase: true, trim: true, default: null })
+  email?: string;
+
   @Prop({ required: true, select: false })
   pin?: string;
 

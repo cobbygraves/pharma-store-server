@@ -12,7 +12,6 @@ import { PaginationDto } from '../../app.dto';
 
 export class CreateTransactionDto {
   @IsEnum(TransactionType)
-  @IsNotEmpty()
   @IsOptional()
   type?: TransactionType;
 
@@ -32,17 +31,16 @@ export class ShopTransactionFilterDto extends PaginationDto {
   shopId: string = '';
 
   @IsString()
-  @IsNotEmpty()
   @IsOptional()
   employeeId?: string;
 
   @IsDateString()
-  @IsNotEmpty()
-  startDate: string = '';
+  @IsOptional()
+  startDate?: string;
 
   @IsDateString()
-  @IsNotEmpty()
-  endDate: string = '';
+  @IsOptional()
+  endDate?: string;
 
   @IsEnum(TransactionType)
   @IsOptional()
@@ -51,21 +49,20 @@ export class ShopTransactionFilterDto extends PaginationDto {
 
 export class EmployerTransactionFilterDto extends PaginationDto {
   @IsString()
-  @IsNotEmpty()
   @IsOptional()
   shopId?: string;
 
   @IsString()
-  @IsNotEmpty()
-  employerId: string = '';
+  @IsOptional()
+  employerId?: string;
 
   @IsDateString()
-  @IsNotEmpty()
-  startDate: string = '';
+  @IsOptional()
+  startDate?: string;
 
   @IsDateString()
-  @IsNotEmpty()
-  endDate: string = '';
+  @IsOptional()
+  endDate?: string;
 
   @IsEnum(TransactionType)
   @IsOptional()
@@ -74,19 +71,18 @@ export class EmployerTransactionFilterDto extends PaginationDto {
 
 export class DashboardTransactionDto extends PaginationDto {
   @IsString()
-  @IsNotEmpty()
   @IsOptional()
   shopId?: string;
 
   @IsDateString()
-  @IsNotEmpty()
-  startDate: string = '';
+  @IsOptional()
+  startDate?: string;
 
   @IsDateString()
-  @IsNotEmpty()
-  endDate: string = '';
+  @IsOptional()
+  endDate?: string;
 
   @IsString()
-  @IsNotEmpty()
-  employerId: string = '';
+  @IsOptional()
+  employerId?: string;
 }
