@@ -1,4 +1,5 @@
 import { NestFactory } from '@nestjs/core';
+import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
 import { ConfigService } from '@nestjs/config';
 import cookieParser from 'cookie-parser';
@@ -7,11 +8,28 @@ import { AllExceptionsFilter } from './filters/http-exception.filter';
 import { logger } from './lib/util';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  // Nest's own body parser is off so the parsers below can keep the 10mb limit
+  // *and* stash the untouched bytes, which the Paystack webhook needs to check
+  // the request signature — the re-serialized JSON does not hash the same.
+  const app = await NestFactory.create(AppModule, { bodyParser: false });
   const configService = app.get(ConfigService);
 
   app.useGlobalFilters(app.get(AllExceptionsFilter));
-  app.useGlobalPipes();
+
+  // This used to be `app.useGlobalPipes()` with no argument, which registered
+  // nothing: every class-validator decorator in the project was inert and
+  // request bodies reached the services exactly as sent.
+  app.useGlobalPipes(
+    new ValidationPipe({
+      // Drop properties no DTO declares, so a client cannot smuggle extra
+      // fields into a service (`amountPaid` on a subscription, say).
+      whitelist: true,
+      transform: true,
+      // The clients post numbers as strings ('12' for a quantity), so the
+      // declared property type does the coercion rather than each DTO.
+      transformOptions: { enableImplicitConversion: true },
+    }),
+  );
 
   // CORS configuration
   app.enableCors({
@@ -25,7 +43,14 @@ async function bootstrap() {
   app.use(cookieParser());
 
   // JSON and URL-encoded payload limits
-  app.use(express.json({ limit: '10mb' }));
+  app.use(
+    express.json({
+      limit: '10mb',
+      verify: (req, _res, buf) => {
+        (req as express.Request & { rawBody?: Buffer }).rawBody = buf;
+      },
+    }),
+  );
   app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
   // Process-level error handling

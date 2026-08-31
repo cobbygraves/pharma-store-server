@@ -78,6 +78,24 @@ export class EmployerService {
     };
   }
 
+  /** Sets the billing email used for Paystack checkout. */
+  async updateEmail(employerId: string, email: string) {
+    const normalized = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) {
+      throw new BadRequestException('Enter a valid email address');
+    }
+
+    const employer = await this.employerModel.findOneAndUpdate(
+      { id: employerId },
+      { email: normalized },
+      { new: true },
+    );
+    if (!employer) throw new NotFoundException('Employer not found');
+
+    const { pin: _, ...userInfo } = employer.toObject();
+    return { message: 'Email updated', data: userInfo };
+  }
+
   async register(registerDto: RegisterDto) {
     const { mobile, username, pin, email } = registerDto;
 
@@ -94,7 +112,7 @@ export class EmployerService {
     const newEmployer = new this.employerModel({
       id: randomUUID(),
       username,
-      email: email ?? 'rmeocnis@gmail.com',
+      email: email?.trim().toLowerCase() || null,
       mobile,
       pin: hashedPin,
     });

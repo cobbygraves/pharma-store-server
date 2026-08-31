@@ -22,6 +22,7 @@ import {
   RequestPinResetDto,
   ResetPinDto,
   UpdateEmployeeDto,
+  UpdateEmployerEmailDto,
 } from './dto/employer.dto';
 import { JwtAuthGuard } from '../authentication/guards/jwt.guard';
 import { SubscriptionGuard } from '../authentication/guards/subscription.guard';
@@ -146,6 +147,17 @@ export class EmployerController {
     const decoded = this.extractAndVerifyToken(token);
     if (!decoded) throw new BadRequestException('Forbidden');
     return this.employerService.getEmployee(decoded.id, employeeId);
+  }
+
+  @Put('email')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  async updateEmail(
+    @Body() dto: UpdateEmployerEmailDto,
+    @Req() req: Request,
+  ) {
+    const user = req.user as { id: string };
+    return this.employerService.updateEmail(user.id, dto?.email ?? '');
   }
 
   @Put('employee/:id')
