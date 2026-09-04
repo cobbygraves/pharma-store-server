@@ -47,20 +47,20 @@ export class PaymentTransaction extends Document {
   expectedAmount: number = 0;
 
   /** Minor units actually charged, filled in once Paystack confirms. */
-  @Prop({ default: null })
+  @Prop({ type: Number, default: null })
   paidAmount?: number | null;
 
   @Prop({ required: true })
   currency: string = '';
 
-  @Prop({ default: null })
+  @Prop({ type: String, default: null })
   customerEmail?: string | null;
 
-  @Prop({ default: null })
+  @Prop({ type: Date, default: null })
   paidAt?: Date | null;
 
   /** 'webhook' or 'callback' — which path actually activated the plan. */
-  @Prop({ default: null })
+  @Prop({ type: String, default: null })
   settledVia?: string | null;
 }
 

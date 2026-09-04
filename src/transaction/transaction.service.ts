@@ -60,6 +60,19 @@ export class TransactionService {
     return newTransaction;
   }
 
+  // startDate/endDate are optional on the filter DTOs, but every range query
+  // below needs both, so resolve them in one place and reject unusable input.
+  private resolveDateRange(startDate?: string, endDate?: string) {
+    const start = new Date(startDate ?? '');
+    const end = new Date(endDate ?? '');
+
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+      throw new BadRequestException('Invalid date format');
+    }
+
+    return { start, end };
+  }
+
   async getTransactionsByShop(filterDto: ShopTransactionFilterDto) {
     const {
       shopId,
@@ -72,12 +85,7 @@ export class TransactionService {
     } = filterDto;
     let transactions: Transaction[] = [];
 
-    const start = new Date(startDate);
-    const end = new Date(endDate);
-
-    if (isNaN(start.getTime()) || isNaN(end.getTime())) {
-      throw new BadRequestException('Invalid date format');
-    }
+    const { start, end } = this.resolveDateRange(startDate, endDate);
 
     const typeFilter = type ? { type } : {};
     const skip = (currentPage - 1) * limit;
@@ -127,12 +135,7 @@ export class TransactionService {
     } = filterDto;
     let transactions: Transaction[] = [];
 
-    const start = new Date(startDate);
-    const end = new Date(endDate);
-
-    if (isNaN(start.getTime()) || isNaN(end.getTime())) {
-      throw new BadRequestException('Invalid date format');
-    }
+    const { start, end } = this.resolveDateRange(startDate, endDate);
 
     const typeFilter = type ? { type } : {};
     const skip = (currentPage - 1) * limit;
@@ -165,12 +168,7 @@ export class TransactionService {
     } = dashboardDto;
     let transactions: Transaction[] = [];
 
-    const start = new Date(startDate);
-    const end = new Date(endDate);
-
-    if (isNaN(start.getTime()) || isNaN(end.getTime())) {
-      throw new BadRequestException('Invalid date format');
-    }
+    const { start, end } = this.resolveDateRange(startDate, endDate);
 
     const baseQuery = shopId
       ? { shopId, employerId, createdAt: { $gte: start, $lte: end } }
