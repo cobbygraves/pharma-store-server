@@ -32,6 +32,7 @@ async function bootstrap() {
   );
 
   // CORS configuration
+
   app.enableCors({
     origin: true,
     credentials: true,

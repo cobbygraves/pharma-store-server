@@ -16,13 +16,13 @@ import { CreateSubscriptionDto } from './dto/subscription.dto';
 import { Employer } from '../employer/schemas/employer.schema';
 
 // Base monthly price — adjust to your currency/pricing
-export const BASE_MONTHLY_PRICE = 75;
+export const BASE_MONTHLY_PRICE = 50;
 
 export const PLAN_CONFIG = {
   [SubscriptionPlan.REGULAR]: { months: 1, discount: 0 },
-  [SubscriptionPlan.SILVER]: { months: 3, discount: 0.1 },
-  [SubscriptionPlan.GOLD]: { months: 6, discount: 0.25 },
-  [SubscriptionPlan.PREMIUM]: { months: 12, discount: 0.4 },
+  [SubscriptionPlan.SILVER]: { months: 3, discount: 0.05 },
+  [SubscriptionPlan.GOLD]: { months: 6, discount: 0.2 },
+  [SubscriptionPlan.PREMIUM]: { months: 12, discount: 0.35 },
 };
 
 @Injectable()
@@ -57,8 +57,8 @@ export class SubscriptionService {
     const { months, discount } = PLAN_CONFIG[plan];
     const expectedAmount = BASE_MONTHLY_PRICE * months * (1 - discount);
 
-    // Compared in minor units: a price like 202.5 is not exactly representable
-    // as a float, so a customer who paid the correct amount to the pesewa could
+    // Compared in minor units: a price carrying pesewas is not exactly
+    // representable as a float, so a customer who paid the correct amount could
     // otherwise be rejected by a hair after their card had already been charged.
     if (Math.round(amountPaid * 100) < Math.round(expectedAmount * 100)) {
       throw new BadRequestException(

@@ -1,14 +1,21 @@
 import { IsString, IsNotEmpty, IsOptional, IsBoolean } from 'class-validator';
 import { PartialType } from '@nestjs/mapped-types';
 
+// No property initializers anywhere in this file. The ValidationPipe runs with
+// `transform: true`, so it instantiates the DTO and any initializer executes —
+// leaving the field *present* on every request. `@IsOptional()`, which is what
+// PartialType applies, only skips `undefined`; an initialized field is still
+// validated. A partial update that never mentioned `name` would arrive as `''`,
+// fail `@IsNotEmpty()`, and — if it got past that — write the `''` to the
+// document, wiping the real value.
 export class CreateShopDto {
   @IsString()
   @IsNotEmpty()
-  name: string = '';
+  name: string;
 
   @IsString()
   @IsNotEmpty()
-  location: string = '';
+  location: string;
 
   @IsBoolean()
   @IsOptional()
@@ -19,11 +26,6 @@ export class CreateShopDto {
   isSalesOpen?: boolean;
 }
 
-// PartialType already re-declares every field above as optional. Do not add
-// property initializers here: once a ValidationPipe with `transform: true` is
-// enabled, an initializer makes the field present on every request, so an
-// update that never mentioned hasPaymentAuthorization would write `false`
-// over it.
 export class UpdateShopDto extends PartialType(CreateShopDto) {
   @IsString()
   @IsOptional()
