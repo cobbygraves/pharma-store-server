@@ -43,13 +43,41 @@ interface ConfirmedCharge {
 export class PaymentService {
   private readonly logger = new Logger(PaymentService.name);
 
+  /**
+   * Namespaces every reference this app mints. One Paystack account serves more
+   * than one application and an account has a single webhook URL, so that URL
+   * points at a fan-out which routes each delivery on this prefix. It rides on
+   * the reference rather than in `metadata` because the reference is the only
+   * routing key that is minted server-side, recorded before checkout opens, and
+   * present on every event type Paystack sends — metadata is attached by the
+   * client, where the payer could edit it.
+   */
+  private readonly referencePrefix: string;
+
   constructor(
     private configService: ConfigService,
     private subscriptionService: SubscriptionService,
     @InjectModel(PaymentTransaction.name)
     private transactionModel: Model<PaymentTransaction>,
     @InjectModel(Employer.name) private employerModel: Model<Employer>,
-  ) {}
+  ) {
+    let prefix = this.configService
+      .get<string>('PAYSTACK_REFERENCE_PREFIX')
+      ?.trim();
+
+    if (prefix && !VALID_REFERENCE.test(prefix)) {
+      // Paystack rejects the checkout outright on a malformed reference, so a
+      // bad prefix breaks every payment. Say so at boot, not at the first sale.
+      this.logger.error(
+        `Ignoring PAYSTACK_REFERENCE_PREFIX "${prefix}": a reference allows only letters, digits, "-", "." and "="`,
+      );
+      prefix = undefined;
+    }
+
+    // `sub` is what this app issued before the fan-out existed, so a deployment
+    // that sets nothing keeps minting references the webhook already knows.
+    this.referencePrefix = prefix || 'sub';
+  }
 
   private get secretKey() {
     return this.configService.get<string>('PAYSTACK_SECRET_KEY') ?? '';
@@ -84,7 +112,8 @@ export class PaymentService {
 
     const expectedAmount = this.expectedAmountMinor(plan);
     // Only characters Paystack allows, and unique without a round trip to them.
-    const reference = `sub-${Date.now()}-${randomBytes(8).toString('hex')}`;
+    // The leading prefix is what the shared account's webhook fan-out routes on.
+    const reference = `${this.referencePrefix}-${Date.now()}-${randomBytes(8).toString('hex')}`;
 
     await this.transactionModel.create({
       reference,
