@@ -62,6 +62,7 @@ export class EmployeeService {
     const hasAccess = await this.subscriptionService.checkAccess(
       employerData.id as string,
     );
+
     if (!hasAccess) {
       throw new UnauthorizedException(
         'Service unavailable. Employer subscription has expired.',

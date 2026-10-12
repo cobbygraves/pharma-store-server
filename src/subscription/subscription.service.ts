@@ -16,7 +16,7 @@ import { CreateSubscriptionDto } from './dto/subscription.dto';
 import { Employer } from '../employer/schemas/employer.schema';
 
 // Base monthly price — adjust to your currency/pricing
-export const BASE_MONTHLY_PRICE = 50;
+export const BASE_MONTHLY_PRICE = 75;
 
 export const PLAN_CONFIG = {
   [SubscriptionPlan.REGULAR]: { months: 1, discount: 0 },
@@ -112,8 +112,8 @@ export class SubscriptionService {
     }));
   }
 
-  // Runs every 3 days to check subscription status and emit events for subscriptions due soon
-  @Cron('0 0 */3 * *')
+  // Runs every Monday at midnight to check subscription status and emit events for subscriptions due soon
+  @Cron('0 0 * * 1')
   async expireSubscriptions() {
     const now = new Date();
     const sevenDaysLater = new Date();
@@ -150,6 +150,9 @@ export class SubscriptionService {
           daysLeft: daysLeft,
         });
       }
+    }
+
+    if (employerIds.length > 0) {
       this.eventEmitter.emit('subscription:due', employerIds);
     }
   }
