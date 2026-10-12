@@ -20,6 +20,7 @@ import { NotificationModule } from './notification/notification.module';
 import { ReceiptModule } from './receipt/receipt.module';
 import { PaymentRequestModule } from './payment-request/payment-request.module';
 import { AnalyticsModule } from './analytics/analytics.module';
+import { SaleModule } from './sale/sale.module';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 
 @Module({
@@ -50,6 +51,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
     NotificationModule,
     ReceiptModule,
     PaymentRequestModule,
+    SaleModule,
   ],
   controllers: [AppController],
   providers: [
