@@ -12,6 +12,12 @@ import {
 } from '../notification/schemas/expo-token.schema';
 import { NotificationModule } from '../notification/notification.module';
 import { ProductLowStockSubscriber } from '../subscribers/product-low-stock.subscribe';
+import { ProductExpirySubscriber } from '../subscribers/product-expiry.subscribe';
+import { ProductExpiryService } from './product-expiry.service';
+import {
+  Transaction,
+  TransactionSchema,
+} from '../transaction/schemas/transaction.schema';
 
 @Module({
   imports: [
@@ -19,12 +25,18 @@ import { ProductLowStockSubscriber } from '../subscribers/product-low-stock.subs
       { name: Product.name, schema: ProductSchema },
       { name: Shop.name, schema: ShopSchema },
       { name: ExpoToken.name, schema: ExpoTokenSchema },
+      { name: Transaction.name, schema: TransactionSchema },
     ]),
     AuthModule,
     EmployeeModule,
     NotificationModule,
   ],
-  providers: [ProductService, ProductLowStockSubscriber],
+  providers: [
+    ProductService,
+    ProductExpiryService,
+    ProductLowStockSubscriber,
+    ProductExpirySubscriber,
+  ],
   controllers: [ProductController],
   exports: [ProductService],
 })

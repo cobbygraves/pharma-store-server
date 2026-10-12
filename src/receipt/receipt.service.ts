@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { randomUUID } from 'crypto';
-import { Receipt } from './schemas/receipt.schema';
+import { Receipt, ReceiptLine } from './schemas/receipt.schema';
 import { Shop } from '../shop/schemas/shop.schema';
 import { Employee } from '../employee/schemas/employee.schema';
 import { CreateReceiptDto, ShopReceiptFilterDto } from './dto/receipt.dto';
@@ -16,7 +16,7 @@ export class ReceiptService {
   ) {}
 
   async createReceipt(
-    receiptDto: CreateReceiptDto,
+    receiptDto: CreateReceiptDto | { products: ReceiptLine[] },
     employeeId: string,
     shopId: string,
   ) {

@@ -1,4 +1,12 @@
-import { IsString, IsNotEmpty, IsNumber, IsPositive, Min } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsNumber,
+  IsPositive,
+  Min,
+  IsOptional,
+  IsDateString,
+} from 'class-validator';
 import { PartialType } from '@nestjs/mapped-types';
 
 export class CreateProductDto {
@@ -27,6 +35,25 @@ export class CreateProductDto {
   @IsPositive()
   @IsNotEmpty()
   lowStockAlert: number = 3;
+
+  // Expiry of the stock being added; omitted means unknown
+  @IsOptional()
+  @IsDateString()
+  expiryDate?: string;
+
+  @IsOptional()
+  @IsString()
+  batchNo?: string;
 }
 
 export class UpdateProductDto extends PartialType(CreateProductDto) {}
+
+export class UpdateBatchDto {
+  @IsOptional()
+  @IsDateString()
+  expiryDate?: string;
+
+  @IsOptional()
+  @IsString()
+  batchNo?: string;
+}
