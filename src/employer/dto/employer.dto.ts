@@ -26,8 +26,8 @@ export class RegisterDto {
   pin: string = '';
 
   @IsString()
-  @IsNotEmpty()
-  confirmPin: string = '';
+  @IsOptional()
+  confirmPin?: string;
 }
 
 export class LoginDto extends PickType(RegisterDto, [
