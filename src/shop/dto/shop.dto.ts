@@ -1,4 +1,10 @@
-import { IsString, IsNotEmpty, IsOptional, IsBoolean } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsOptional,
+  IsBoolean,
+  MaxLength,
+} from 'class-validator';
 import { PartialType } from '@nestjs/mapped-types';
 
 // No property initializers anywhere in this file. The ValidationPipe runs with
@@ -34,4 +40,23 @@ export class UpdateShopDto extends PartialType(CreateShopDto) {
   @IsString()
   @IsOptional()
   paymentAmount?: string;
+}
+
+export class RegisterDeviceDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  deviceId: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  name: string;
+}
+
+export class OfflineTillDeviceDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  deviceId: string;
 }

@@ -3,6 +3,8 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { ShopService } from './shop.service';
 import { ShopController } from './shop.controller';
 import { Shop, ShopSchema } from './schemas/shop.schema';
+import { ShopDevice, ShopDeviceSchema } from './schemas/shop-device.schema';
+import { OfflineTillService } from './offline-till.service';
 import { Employee, EmployeeSchema } from '../employee/schemas/employee.schema';
 import {
   Transaction,
@@ -17,6 +19,7 @@ import { NotificationModule } from '../notification/notification.module';
   imports: [
     MongooseModule.forFeature([
       { name: Shop.name, schema: ShopSchema },
+      { name: ShopDevice.name, schema: ShopDeviceSchema },
       { name: Employee.name, schema: EmployeeSchema },
       { name: Transaction.name, schema: TransactionSchema },
     ]),
@@ -24,7 +27,7 @@ import { NotificationModule } from '../notification/notification.module';
     SubscriptionModule,
     NotificationModule,
   ],
-  providers: [ShopService, SubscriptionGuard],
+  providers: [ShopService, OfflineTillService, SubscriptionGuard],
   controllers: [ShopController],
   exports: [ShopService],
 })
