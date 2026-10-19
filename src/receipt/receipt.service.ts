@@ -2,7 +2,16 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { randomUUID } from 'crypto';
-import { Receipt, ReceiptLine } from './schemas/receipt.schema';
+import { Receipt, ReceiptLine, SaleFlag } from './schemas/receipt.schema';
+
+/** Details of a sale made on a device while offline */
+export interface OfflineReceiptDetails {
+  clientSaleId: string;
+  code: string;
+  soldAt: Date;
+  deviceId: string;
+  flags: SaleFlag[];
+}
 import { Shop } from '../shop/schemas/shop.schema';
 import { Employee } from '../employee/schemas/employee.schema';
 import { CreateReceiptDto, ShopReceiptFilterDto } from './dto/receipt.dto';
@@ -19,6 +28,7 @@ export class ReceiptService {
     receiptDto: CreateReceiptDto | { products: ReceiptLine[] },
     employeeId: string,
     shopId: string,
+    options: { clientSaleId?: string; offline?: OfflineReceiptDetails } = {},
   ) {
     const shop = await this.shopModel.findOne({ id: shopId });
     if (!shop) {
@@ -30,13 +40,32 @@ export class ReceiptService {
       throw new NotFoundException('Employee not found');
     }
 
-    // Generate receipt code based on shop's receipt count
-    const shopReceiptCount = await this.receiptModel.countDocuments({ shopId });
-    const code = `RCP${String(shopReceiptCount + 1).padStart(3, '0')}`;
+    const { offline } = options;
+
+    // An offline receipt keeps the number the till printed for the customer
+    let code = offline?.code;
+    if (!code) {
+      // Generate receipt code based on shop's receipt count
+      const shopReceiptCount = await this.receiptModel.countDocuments({
+        shopId,
+      });
+      code = `RCP${String(shopReceiptCount + 1).padStart(3, '0')}`;
+    }
 
     const newReceipt = new this.receiptModel({
       id: randomUUID(),
       code,
+      clientSaleId: offline?.clientSaleId ?? options.clientSaleId,
+      ...(offline && {
+        source: 'OFFLINE',
+        deviceId: offline.deviceId,
+        syncedAt: new Date(),
+        flags: offline.flags.length > 0 ? offline.flags : undefined,
+        // Dated when it was sold, so it lands on the right day in lists,
+        // date filters and reports
+        createdAt: offline.soldAt,
+        updatedAt: offline.soldAt,
+      }),
       employeeId,
       shopId,
       products: receiptDto.products,
@@ -47,7 +76,8 @@ export class ReceiptService {
       employee: employee.username,
     });
 
-    await newReceipt.save();
+    // Timestamps off so an offline receipt keeps its sale time
+    await newReceipt.save({ timestamps: !offline });
 
     return newReceipt;
   }
@@ -58,6 +88,7 @@ export class ReceiptService {
       startDate,
       employeeId,
       endDate,
+      flagged,
       currentPage = 1,
       limit = 10,
     } = filterDto;
@@ -66,6 +97,9 @@ export class ReceiptService {
     if (shopId && shopId.trim()) filter.shopId = shopId;
 
     if (employeeId && employeeId.trim()) filter.employeeId = employeeId;
+
+    // Offline sales the employer should check
+    if (flagged) filter['flags.0'] = { $exists: true };
 
     if (startDate && startDate.trim()) {
       if (!filter.createdAt) filter.createdAt = {};
@@ -95,6 +129,11 @@ export class ReceiptService {
       currentPage,
       limit,
     };
+  }
+
+  /** The receipt already issued for a sale the device sent before, if any */
+  async findByClientSaleId(shopId: string, clientSaleId: string) {
+    return this.receiptModel.findOne({ shopId, clientSaleId });
   }
 
   async getReceiptById(receiptId: string) {

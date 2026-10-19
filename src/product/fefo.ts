@@ -57,3 +57,58 @@ export function allocateFefo(
 
   return remaining === 0 ? allocations : null;
 }
+
+export interface ForcedAllocation {
+  allocations: BatchAllocation[];
+  /** Units that could only come from batches already expired at `at` */
+  expired: number;
+  /** Units the stock record does not hold at all */
+  shortfall: number;
+}
+
+/**
+ * For a sale that already happened offline, so it cannot be refused: takes
+ * unexpired stock closest expiry first, then expired stock (oldest expiry
+ * first), and reports whatever is still missing. `at` is when the sale was
+ * made, so a batch that expired since is still treated as sellable.
+ */
+export function allocateAvailable(
+  batches: ProductBatch[],
+  quantity: number,
+  at: Date,
+): ForcedAllocation {
+  const allocations: BatchAllocation[] = [];
+  let remaining = quantity;
+
+  const take = (batch: ProductBatch) => {
+    const taken = Math.min(batch.quantity, remaining);
+    if (taken === 0) return 0;
+    allocations.push({
+      batchId: batch.batchId,
+      batchNo: batch.batchNo,
+      expiryDate: batch.expiryDate,
+      quantity: taken,
+    });
+    remaining -= taken;
+    return taken;
+  };
+
+  for (const batch of sellableBatches(batches, at)) {
+    if (remaining === 0) break;
+    take(batch);
+  }
+
+  let expired = 0;
+  const expiredBatches = batches
+    .filter((batch) => batch.quantity > 0 && isExpired(batch, at))
+    .sort(
+      (a, b) =>
+        new Date(a.expiryDate!).getTime() - new Date(b.expiryDate!).getTime(),
+    );
+  for (const batch of expiredBatches) {
+    if (remaining === 0) break;
+    expired += take(batch);
+  }
+
+  return { allocations, expired, shortfall: remaining };
+}

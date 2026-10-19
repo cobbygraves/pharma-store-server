@@ -6,6 +6,7 @@ import { Cron } from '@nestjs/schedule';
 import { Shop } from './schemas/shop.schema';
 import { CreateShopDto, UpdateShopDto } from './dto/shop.dto';
 import {
+  SALES_MANAGER,
   Transaction,
   TransactionType,
 } from '../transaction/schemas/transaction.schema';
@@ -90,7 +91,14 @@ export class ShopService {
 
     const updatedShop = await this.shopModel.findOneAndUpdate(
       { id },
-      updateShopDto,
+      {
+        ...updateShopDto,
+        // Authorizing a payment needs the server, so a shop that requires it
+        // cannot keep an offline till
+        ...(updateShopDto.hasPaymentAuthorization === true && {
+          offlineTill: null,
+        }),
+      },
       { new: true },
     );
 
@@ -119,8 +127,8 @@ export class ShopService {
             type: TransactionType.INCOME,
             amount: currentSalesAmount,
             shopId: shop.id,
-            employeeId: '36c44141-45eb-4e25-a67b-d5f3766ff66c',
-            employee: { username: 'Sales Manager' },
+            employeeId: SALES_MANAGER.id,
+            employee: { username: SALES_MANAGER.username },
             shop: { name: shop.name },
             employerId: shop.employerId,
             description: `Daily sales`,
@@ -143,12 +151,14 @@ export class ShopService {
         }
       }
 
-      // Reset all shops
+      // Reset all shops. Offline sales made before this moment that sync
+      // later are booked to their own day, not added to tomorrow's total.
       await this.shopModel.updateMany(
         {},
         {
           currentSales: '0',
           isSalesOpen: false,
+          lastSalesResetAt: new Date(),
         },
       );
       console.log('Daily sales reset completed successfully');

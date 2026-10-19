@@ -1,7 +1,8 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   ArrayNotEmpty,
   IsArray,
+  IsBoolean,
   IsDateString,
   IsNotEmpty,
   IsNumber,
@@ -59,4 +60,10 @@ export class ShopReceiptFilterDto extends PaginationDto {
   @IsDateString()
   @IsOptional()
   endDate?: string;
+
+  // Query strings arrive as text; only the literal 'true' turns it on
+  @Transform(({ obj }) => obj.flagged === true || obj.flagged === 'true')
+  @IsBoolean()
+  @IsOptional()
+  flagged?: boolean;
 }

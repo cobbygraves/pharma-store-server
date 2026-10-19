@@ -6,6 +6,12 @@ export enum TransactionType {
   EXPENSE = 'EXPENSE',
 }
 
+/** Recorded as the employee on income the system books from sales */
+export const SALES_MANAGER = {
+  id: '36c44141-45eb-4e25-a67b-d5f3766ff66c',
+  username: 'Sales Manager',
+};
+
 export class ShopInfo {
   @Prop()
   name?: string;
