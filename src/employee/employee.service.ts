@@ -5,6 +5,7 @@ import {
   NotFoundException,
   ConflictException,
   InternalServerErrorException,
+  Logger,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -24,8 +25,18 @@ import axios from 'axios';
 import { ConfigService } from '@nestjs/config';
 import { SubscriptionService } from '../subscription/subscription.service';
 
+const VALID_TEST_OTP = /^\d{6}$/;
+
 @Injectable()
 export class EmployeeService {
+  private readonly logger = new Logger(EmployeeService.name);
+
+  /**
+   * Demo login for showing someone the employee side: this one mobile gets a
+   * fixed code instead of an SMS. Both env vars must be set, or neither applies.
+   */
+  private readonly testEmployee?: { mobile: string; otp: string };
+
   constructor(
     @InjectModel(Employee.name) private employeeModel: Model<Employee>,
     @InjectModel(Employer.name) private employerModel: Model<Employer>,
@@ -33,7 +44,24 @@ export class EmployeeService {
     private authService: AuthService,
     private configService: ConfigService,
     private subscriptionService: SubscriptionService,
-  ) {}
+  ) {
+    const mobile = this.configService
+      .get<string>('TEST_EMPLOYEE_MOBILE')
+      ?.trim();
+    const otp = this.configService.get<string>('TEST_EMPLOYEE_OTP')?.trim();
+
+    if (mobile && otp) {
+      if (VALID_TEST_OTP.test(otp)) {
+        this.testEmployee = { mobile, otp };
+      } else {
+        // The verify screens only accept six digits, so any other code could
+        // never be typed in. Say so at boot rather than at the demo.
+        this.logger.error(
+          'Ignoring TEST_EMPLOYEE_OTP: it must be exactly six digits',
+        );
+      }
+    }
+  }
 
   async login(loginDto: LoginDto) {
     const { mobile } = loginDto;
@@ -69,8 +97,12 @@ export class EmployeeService {
       );
     }
 
+    const isTestEmployee = this.testEmployee?.mobile === mobile;
+
     // Generate and save OTP as string
-    const otpCode = generateOtp().toString();
+    const otpCode = isTestEmployee
+      ? this.testEmployee!.otp
+      : generateOtp().toString();
     const expiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
 
     await this.employeeOtpModel.create({
@@ -78,6 +110,12 @@ export class EmployeeService {
       otpCode,
       expiresAt,
     });
+
+    // The tester already knows the code, and the number may not be a real phone
+    if (isTestEmployee) {
+      return { message: 'OTP sent successfully' };
+    }
+
     try {
       const data = {
         sender: 'PharmaStore',
