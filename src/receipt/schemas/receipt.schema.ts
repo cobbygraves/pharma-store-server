@@ -31,9 +31,12 @@ export type SaleFlagType =
   | 'EXPIRED_STOCK'
   // The line names a product that no longer exists
   | 'PRODUCT_NOT_FOUND'
-  // Sold on a device that was not (or no longer) the shop's offline till
+  // Sold on a device that had no offline permission (the plan does not
+  // include offline selling, or it never reached the server to get one)
+  | 'NO_OFFLINE_PERMISSION'
+  // From before every device could sell offline: not the shop's offline till
   | 'NOT_DESIGNATED_TILL'
-  // Sold after the till's offline permission had run out
+  // Sold after the device's offline permission had run out
   | 'LEASE_EXPIRED'
   // The shop requires payments to be authorized, which cannot happen offline
   | 'PAYMENT_AUTHORIZATION_SKIPPED'

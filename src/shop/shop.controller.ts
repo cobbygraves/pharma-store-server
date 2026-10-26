@@ -3,7 +3,6 @@ import {
   Post,
   Get,
   Put,
-  Delete,
   Body,
   Param,
   Req,
@@ -16,11 +15,11 @@ import { ShopService } from './shop.service';
 import { JwtAuthGuard } from '../authentication/guards/jwt.guard';
 import {
   CreateShopDto,
-  OfflineTillDeviceDto,
+  DeviceDto,
   RegisterDeviceDto,
   UpdateShopDto,
 } from './dto/shop.dto';
-import { AuthUser, OfflineTillService } from './offline-till.service';
+import { AuthUser, OfflineSellingService } from './offline-selling.service';
 import { EmployeeStatusGuard } from '../authentication/guards/employee-status.guard';
 import { SubscriptionGuard } from '../authentication/guards/subscription.guard';
 
@@ -28,7 +27,7 @@ import { SubscriptionGuard } from '../authentication/guards/subscription.guard';
 export class ShopController {
   constructor(
     private shopService: ShopService,
-    private offlineTillService: OfflineTillService,
+    private offlineSellingService: OfflineSellingService,
   ) {}
 
   @Post()
@@ -73,46 +72,21 @@ export class ShopController {
     @Body() dto: RegisterDeviceDto,
     @Req() req: Request,
   ) {
-    return this.offlineTillService.registerDevice(
+    return this.offlineSellingService.registerDevice(
       id,
       req.user as AuthUser,
       dto,
     );
   }
 
-  @Get(':id/devices')
-  @UseGuards(JwtAuthGuard)
-  @HttpCode(HttpStatus.OK)
-  async getDevices(@Param('id') id: string, @Req() req: Request) {
-    return this.offlineTillService.getDevices(id, req.user as AuthUser);
-  }
-
-  @Put(':id/offline-till')
-  @UseGuards(JwtAuthGuard)
-  @HttpCode(HttpStatus.OK)
-  async assignOfflineTill(
-    @Param('id') id: string,
-    @Body() dto: OfflineTillDeviceDto,
-    @Req() req: Request,
-  ) {
-    return this.offlineTillService.assign(id, req.user as AuthUser, dto);
-  }
-
-  @Delete(':id/offline-till')
-  @UseGuards(JwtAuthGuard)
-  @HttpCode(HttpStatus.OK)
-  async removeOfflineTill(@Param('id') id: string, @Req() req: Request) {
-    return this.offlineTillService.remove(id, req.user as AuthUser);
-  }
-
-  @Post(':id/offline-till/renew')
+  @Post(':id/offline-permission')
   @UseGuards(JwtAuthGuard, EmployeeStatusGuard)
   @HttpCode(HttpStatus.OK)
-  async renewOfflineTill(
+  async renewOfflinePermission(
     @Param('id') id: string,
-    @Body() dto: OfflineTillDeviceDto,
+    @Body() dto: DeviceDto,
     @Req() req: Request,
   ) {
-    return this.offlineTillService.renew(id, req.user as AuthUser, dto);
+    return this.offlineSellingService.renew(id, req.user as AuthUser, dto);
   }
 }

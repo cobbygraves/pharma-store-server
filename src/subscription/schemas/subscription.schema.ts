@@ -14,6 +14,29 @@ export enum SubscriptionStatus {
   EXPIRED = 'EXPIRED',
 }
 
+/** The plans that include push notifications and offline selling */
+export const PREMIUM_PLANS = [
+  SubscriptionPlan.SILVER,
+  SubscriptionPlan.GOLD,
+  SubscriptionPlan.PREMIUM,
+];
+
+/**
+ * Matches the subscriptions of these employers that are on one of the
+ * PREMIUM_PLANS and still running (or, with includeExpired, ever were).
+ */
+export const premiumPlanFilter = (
+  employerIds: string[],
+  { includeExpired = false } = {},
+) => ({
+  employerId: { $in: employerIds },
+  plan: { $in: PREMIUM_PLANS },
+  ...(!includeExpired && {
+    status: { $ne: SubscriptionStatus.EXPIRED },
+    endDate: { $gte: new Date() },
+  }),
+});
+
 @Schema({ timestamps: true })
 export class Subscription extends Document {
   @Prop({ required: true, unique: true })

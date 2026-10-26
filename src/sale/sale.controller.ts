@@ -25,7 +25,7 @@ export class SaleController {
     return this.saleService.createSale(createSaleDto, user.id, user.shopId);
   }
 
-  /** Sales the shop's offline till made while it had no connection */
+  /** Sales a device made while it had no connection */
   @Post('sync')
   @UseGuards(JwtAuthGuard, EmployeeStatusGuard)
   @HttpCode(HttpStatus.OK)

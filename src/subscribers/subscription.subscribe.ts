@@ -3,7 +3,6 @@ import { OnEvent } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { ExpoToken } from '../notification/schemas/expo-token.schema';
-import { sendPushNotification } from '../lib/util';
 import { randomUUID } from 'crypto';
 import { NotificationService } from '../notification/notification.service';
 
@@ -40,15 +39,6 @@ export class SubscriptionSubscriber {
       const expiredEmployers = payload.filter((item) => item.expired);
       const dueEmployers = payload.filter((item) => !item.expired);
 
-      // Collect tokens for push notifications
-      const expiredTokens = expiredEmployers
-        .map((employer) => tokenMap.get(employer.id))
-        .filter((token) => token !== undefined);
-
-      const dueTokens = dueEmployers
-        .map((employer) => tokenMap.get(employer.id))
-        .filter((token) => token !== undefined);
-
       // Prepare notifications for batch creation
       const notificationsToCreate = payload
         .filter((employer) => tokenMap.has(employer.id))
@@ -62,27 +52,21 @@ export class SubscriptionSubscriber {
             : `Your subscription will expire in ${employer.daysLeft} day${employer.daysLeft > 1 ? 's' : ''}, please renew to continue using the platform`,
         }));
 
-      // Execute all operations in parallel for better performance
-      const pushNotificationPromises: Promise<void>[] = [];
-      if (expiredTokens.length > 0) {
-        pushNotificationPromises.push(
-          sendPushNotification(
-            expiredTokens as [string],
-            'Subscription',
-            'Your subscription has expired, please renew to continue using the platform',
-          ),
-        );
-      }
-
-      if (dueTokens.length > 0) {
-        pushNotificationPromises.push(
-          sendPushNotification(
-            dueTokens as [string],
-            'Subscription',
-            'Your subscription will expire soon, please renew to continue using the platform',
-          ),
-        );
-      }
+      // Notices about the plan itself also reach employers whose premium
+      // plan has just run out
+      const pushNotificationPromises = [
+        this.notificationService.sendPush(
+          expiredEmployers.map((employer) => employer.id),
+          'Subscription',
+          'Your subscription has expired, please renew to continue using the platform',
+          { includeExpired: true },
+        ),
+        this.notificationService.sendPush(
+          dueEmployers.map((employer) => employer.id),
+          'Subscription',
+          'Your subscription will expire soon, please renew to continue using the platform',
+        ),
+      ];
 
       // Execute all async operations in parallel
       const notificationPromise =

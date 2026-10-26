@@ -4,7 +4,7 @@ import { ShopService } from './shop.service';
 import { ShopController } from './shop.controller';
 import { Shop, ShopSchema } from './schemas/shop.schema';
 import { ShopDevice, ShopDeviceSchema } from './schemas/shop-device.schema';
-import { OfflineTillService } from './offline-till.service';
+import { OfflineSellingService } from './offline-selling.service';
 import { Employee, EmployeeSchema } from '../employee/schemas/employee.schema';
 import {
   Transaction,
@@ -27,7 +27,7 @@ import { NotificationModule } from '../notification/notification.module';
     SubscriptionModule,
     NotificationModule,
   ],
-  providers: [ShopService, OfflineTillService, SubscriptionGuard],
+  providers: [ShopService, OfflineSellingService, SubscriptionGuard],
   controllers: [ShopController],
   exports: [ShopService],
 })

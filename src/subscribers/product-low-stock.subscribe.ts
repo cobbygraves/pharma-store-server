@@ -6,7 +6,6 @@ import { randomUUID } from 'crypto';
 import { ExpoToken } from '../notification/schemas/expo-token.schema';
 import { Shop } from '../shop/schemas/shop.schema';
 import { NotificationService } from '../notification/notification.service';
-import { sendPushNotification } from '../lib/util';
 
 @Injectable()
 export class ProductLowStockSubscriber {
@@ -44,20 +43,6 @@ export class ProductLowStockSubscriber {
         expoTokens.map((token) => [token.employerId, token.token]),
       );
 
-      // Collect unique tokens - one per employer (to send only one notification per employer)
-      const uniqueTokens: string[] = [];
-      const processedEmployers = new Set<string>();
-
-      for (const employer of employerIds) {
-        if (!processedEmployers.has(employer)) {
-          const token = tokenMap.get(employer);
-          if (token) {
-            uniqueTokens.push(token);
-            processedEmployers.add(employer);
-          }
-        }
-      }
-
       // Get unique shop IDs and batch fetch shops
       const shopIds = [...new Set(payload.map((item) => item.shopId))];
       const shops = await this.shopModel.find({
@@ -79,14 +64,11 @@ export class ProductLowStockSubscriber {
         }));
 
       // Execute all async operations in parallel
-      const pushNotificationPromise =
-        uniqueTokens.length > 0
-          ? sendPushNotification(
-              uniqueTokens as [string],
-              'Low Stock Alert',
-              'You have products with low stock. Please check your dashboard alerts for product specific details.',
-            )
-          : Promise.resolve();
+      const pushNotificationPromise = this.notificationService.sendPush(
+        employerIds,
+        'Low Stock Alert',
+        'You have products with low stock. Please check your dashboard alerts for product specific details.',
+      );
 
       const notificationPromise =
         notificationsToCreate.length > 0
