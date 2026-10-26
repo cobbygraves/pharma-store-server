@@ -3,10 +3,8 @@ import { OnEvent } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { randomUUID } from 'crypto';
-import { ExpoToken } from '../notification/schemas/expo-token.schema';
 import { Shop } from '../shop/schemas/shop.schema';
 import { NotificationService } from '../notification/notification.service';
-import { sendPushNotification } from '../lib/util';
 import type { ExpiryAlert } from '../product/product-expiry.service';
 
 // Keeps a notification readable when many batches fall due on the same day
@@ -32,15 +30,14 @@ const describe = (alert: ExpiryAlert) => {
 @Injectable()
 export class ProductExpirySubscriber {
   constructor(
-    @InjectModel(ExpoToken.name) private expoTokenModel: Model<ExpoToken>,
     @InjectModel(Shop.name) private shopModel: Model<Shop>,
     private readonly notificationService: NotificationService,
   ) {}
 
   /**
    * One in-app notification per shop listing its due batches, most urgent
-   * first, and one push per employer. In-app notifications are created even
-   * when the employer has no push token, so no alert is lost.
+   * first, and one push per employer on a premium plan. In-app notifications
+   * are created for every employer, so no alert is lost.
    */
   @OnEvent('product:expiry')
   async handleExpiryEvent(payload: ExpiryAlert[]) {
@@ -89,21 +86,14 @@ export class ProductExpirySubscriber {
         };
       });
 
-      const employerIds = [...new Set(payload.map((a) => a.employerId))];
-      const tokens = (
-        await this.expoTokenModel.find({ employerId: { $in: employerIds } })
-      ).map((t) => t.token);
-
       const anyExpired = payload.some((a) => a.tier === 'EXPIRED');
       await Promise.all([
         ...notifications.map((n) => this.notificationService.create(n)),
-        tokens.length > 0
-          ? sendPushNotification(
-              tokens as [string],
-              anyExpired ? 'Expired Stock Alert' : 'Expiring Stock Alert',
-              'Some of your stock is expiring or has expired. Check your notifications for the batches.',
-            )
-          : Promise.resolve(),
+        this.notificationService.sendPush(
+          payload.map((a) => a.employerId),
+          anyExpired ? 'Expired Stock Alert' : 'Expiring Stock Alert',
+          'Some of your stock is expiring or has expired. Check your notifications for the batches.',
+        ),
       ]);
 
       console.log(

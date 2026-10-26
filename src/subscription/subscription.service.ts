@@ -11,6 +11,7 @@ import {
   Subscription,
   SubscriptionPlan,
   SubscriptionStatus,
+  premiumPlanFilter,
 } from './schemas/subscription.schema';
 import { CreateSubscriptionDto } from './dto/subscription.dto';
 import { Employer } from '../employer/schemas/employer.schema';
@@ -101,6 +102,14 @@ export class SubscriptionService {
     if (!subscription || !subscription.endDate) return false;
     if (subscription.status === SubscriptionStatus.EXPIRED) return false;
     return new Date() <= subscription.endDate;
+  }
+
+  /** Whether the employer's running plan includes offline selling */
+  async hasPremiumPlan(employerId: string) {
+    const subscription = await this.subscriptionModel.exists(
+      premiumPlanFilter([employerId]),
+    );
+    return !!subscription;
   }
 
   getPlanPricing() {
