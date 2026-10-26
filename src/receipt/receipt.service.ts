@@ -42,7 +42,7 @@ export class ReceiptService {
 
     const { offline } = options;
 
-    // An offline receipt keeps the number the till printed for the customer
+    // An offline receipt keeps the number the device printed for the customer
     let code = offline?.code;
     if (!code) {
       // Generate receipt code based on shop's receipt count

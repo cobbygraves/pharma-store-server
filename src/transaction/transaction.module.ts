@@ -14,6 +14,7 @@ import { AuthModule } from '../authentication/auth/auth.module';
 import { SubscriptionModule } from '../subscription/subscription.module';
 import { SubscriptionGuard } from '../authentication/guards/subscription.guard';
 import { TransactionSubscriber } from '../subscribers/transaction.subscribe';
+import { NotificationModule } from '../notification/notification.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { TransactionSubscriber } from '../subscribers/transaction.subscribe';
     ]),
     AuthModule,
     SubscriptionModule,
+    NotificationModule,
   ],
   controllers: [TransactionController],
   providers: [TransactionService, SubscriptionGuard, TransactionSubscriber],

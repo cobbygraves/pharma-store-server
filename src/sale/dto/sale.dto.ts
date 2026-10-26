@@ -51,7 +51,7 @@ export class CreateSaleDto {
   clientSaleId?: string;
 }
 
-/** A sale the offline till made while it could not reach the server */
+/** A sale a device made while it could not reach the server */
 export class OfflineSaleDto {
   @IsUUID()
   clientSaleId: string = '';
@@ -60,7 +60,7 @@ export class OfflineSaleDto {
   @IsDateString()
   soldAt: string = '';
 
-  // Who was signed in on the till when the sale was made
+  // Who was signed in on the device when the sale was made
   @IsString()
   @IsNotEmpty()
   employeeId: string = '';

@@ -2,6 +2,10 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Product, ProductSchema } from '../product/schemas/product.schema';
 import { Shop, ShopSchema } from '../shop/schemas/shop.schema';
+import {
+  ShopDevice,
+  ShopDeviceSchema,
+} from '../shop/schemas/shop-device.schema';
 import { Employee, EmployeeSchema } from '../employee/schemas/employee.schema';
 import {
   Transaction,
@@ -18,6 +22,8 @@ import { SaleController } from './sale.controller';
     MongooseModule.forFeature([
       { name: Product.name, schema: ProductSchema },
       { name: Shop.name, schema: ShopSchema },
+      // To check the selling device's offline permission
+      { name: ShopDevice.name, schema: ShopDeviceSchema },
       // Needed by EmployeeStatusGuard, and to check who made offline sales
       { name: Employee.name, schema: EmployeeSchema },
       // Offline sales from a day already closed are booked as a transaction

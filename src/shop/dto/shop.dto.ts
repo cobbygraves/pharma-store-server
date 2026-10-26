@@ -54,7 +54,7 @@ export class RegisterDeviceDto {
   name: string;
 }
 
-export class OfflineTillDeviceDto {
+export class DeviceDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(100)

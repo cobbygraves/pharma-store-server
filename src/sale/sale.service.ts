@@ -10,6 +10,7 @@ import { Model } from 'mongoose';
 import { randomUUID } from 'crypto';
 import { Product } from '../product/schemas/product.schema';
 import { Shop } from '../shop/schemas/shop.schema';
+import { ShopDevice } from '../shop/schemas/shop-device.schema';
 import { Employee } from '../employee/schemas/employee.schema';
 import {
   SALES_MANAGER,
@@ -25,7 +26,6 @@ import {
 import { ReceiptService } from '../receipt/receipt.service';
 import { SaleFlag } from '../receipt/schemas/receipt.schema';
 import { NotificationService } from '../notification/notification.service';
-import { sendPushNotification } from '../lib/util';
 import { CreateSaleDto, OfflineSaleDto, SyncSalesDto } from './dto/sale.dto';
 
 const MAX_ATTEMPTS = 5;
@@ -61,6 +61,7 @@ export class SaleService {
   constructor(
     @InjectModel(Product.name) private productModel: Model<Product>,
     @InjectModel(Shop.name) private shopModel: Model<Shop>,
+    @InjectModel(ShopDevice.name) private deviceModel: Model<ShopDevice>,
     @InjectModel(Employee.name) private employeeModel: Model<Employee>,
     @InjectModel(Transaction.name) private transactionModel: Model<Transaction>,
     private receiptService: ReceiptService,
@@ -129,21 +130,25 @@ export class SaleService {
   }
 
   /**
-   * Records sales the offline till made while it could not reach the server.
+   * Records sales a device made while it could not reach the server.
    * They already happened at the counter, so none is refused: anything that
    * does not add up (missing or expired stock, the wrong device, ...) is
    * flagged on the receipt and the employer is notified. Each sale is
    * recorded once however often it is sent, and the device removes the
    * CREATED and DUPLICATE ones from its queue.
    *
-   * The till must sync before renewing its offline permission, or sales made
-   * after the permission ran out cannot be told apart.
+   * The device must sync before renewing its offline permission, or sales
+   * made after the permission ran out cannot be told apart.
    */
   async syncOfflineSales(dto: SyncSalesDto, userId: string, shopId: string) {
     const shop = await this.shopModel.findOne({ id: shopId });
     if (!shop) {
       throw new NotFoundException('Shop not found');
     }
+
+    const device = (await this.deviceModel
+      .findOne({ shopId, deviceId: dto.deviceId })
+      .lean()) ?? { deviceId: dto.deviceId, offlineUntil: null };
 
     const sales = [...dto.sales].sort(
       (a, b) => new Date(a.soldAt).getTime() - new Date(b.soldAt).getTime(),
@@ -168,7 +173,7 @@ export class SaleService {
 
         const { receipt, soldAt } = await this.recordOfflineSale(
           sale,
-          dto.deviceId,
+          device,
           shop,
           userId,
           touchedProducts,
@@ -201,7 +206,7 @@ export class SaleService {
       }
     }
 
-    // The till could sell while sales were closed (overnight, or before
+    // Devices could sell while sales were closed (overnight, or before
     // anyone opened the day), so syncing today's sales opens the day
     const updatedShop =
       currentTotal > 0
@@ -227,7 +232,7 @@ export class SaleService {
    */
   private async recordOfflineSale(
     sale: OfflineSaleDto,
-    deviceId: string,
+    device: { deviceId: string; offlineUntil?: Date | null },
     shop: Shop,
     userId: string,
     touchedProducts: Set<string>,
@@ -241,10 +246,9 @@ export class SaleService {
       soldAt = now;
     }
 
-    const till = shop.offlineTill;
-    if (!till || till.deviceId !== deviceId) {
-      flags.push({ type: 'NOT_DESIGNATED_TILL' });
-    } else if (soldAt > new Date(till.leaseExpiresAt)) {
+    if (!device.offlineUntil) {
+      flags.push({ type: 'NO_OFFLINE_PERMISSION' });
+    } else if (soldAt > new Date(device.offlineUntil)) {
       flags.push({ type: 'LEASE_EXPIRED' });
     }
 
@@ -308,7 +312,7 @@ export class SaleService {
             clientSaleId: sale.clientSaleId,
             code: sale.receiptCode,
             soldAt,
-            deviceId,
+            deviceId: device.deviceId,
             flags,
           },
         },
@@ -446,12 +450,11 @@ export class SaleService {
         title,
         message,
       });
-      const token = await this.notificationService.getExpoToken(
-        shop.employerId,
+      await this.notificationService.sendPush(
+        [shop.employerId],
+        title,
+        message,
       );
-      if (token) {
-        await sendPushNotification([token.token], title, message);
-      }
     } catch (error) {
       console.error('Could not notify about flagged offline sales:', error);
     }

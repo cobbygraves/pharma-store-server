@@ -4,6 +4,7 @@ import { Model } from 'mongoose';
 import { randomUUID } from 'crypto';
 import { Cron } from '@nestjs/schedule';
 import { Shop } from './schemas/shop.schema';
+import { ShopDevice } from './schemas/shop-device.schema';
 import { CreateShopDto, UpdateShopDto } from './dto/shop.dto';
 import {
   SALES_MANAGER,
@@ -22,6 +23,7 @@ export class ShopService {
     @InjectModel(Shop.name) private shopModel: Model<Shop>,
     @InjectModel(Transaction.name) private transactionModel: Model<Transaction>,
     @InjectModel(Employee.name) private employeeModel: Model<Employee>,
+    @InjectModel(ShopDevice.name) private deviceModel: Model<ShopDevice>,
     private notificationService: NotificationService,
     private eventEmitter: EventEmitter2,
   ) {}
@@ -91,16 +93,18 @@ export class ShopService {
 
     const updatedShop = await this.shopModel.findOneAndUpdate(
       { id },
-      {
-        ...updateShopDto,
-        // Authorizing a payment needs the server, so a shop that requires it
-        // cannot keep an offline till
-        ...(updateShopDto.hasPaymentAuthorization === true && {
-          offlineTill: null,
-        }),
-      },
+      updateShopDto,
       { new: true },
     );
+
+    // Authorizing a payment needs the server, so a shop that requires it
+    // cannot sell offline
+    if (updateShopDto.hasPaymentAuthorization === true) {
+      await this.deviceModel.updateMany(
+        { shopId: id },
+        { $set: { offlineUntil: null } },
+      );
+    }
 
     return {
       message: 'Shop updated successfully',
