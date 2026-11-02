@@ -23,10 +23,13 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let message = 'Internal Server Error';
+    /** Set by exceptions the clients must tell apart, e.g. SUBSCRIPTION_EXPIRED. */
+    let code: string | undefined;
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();
       message = exception.getResponse()['message'] || exception.message;
+      code = exception.getResponse()['code'];
     } else if (exception instanceof Error) {
       message = exception.message;
       // Check custom error status property
@@ -43,11 +46,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
             error: {
               message,
               status,
+              code,
               stack: exception instanceof Error ? exception.stack : undefined,
             },
           }
         : {
-            error: { message, status },
+            error: { message, status, code },
           };
 
     response.status(status).json(errorResponse);
