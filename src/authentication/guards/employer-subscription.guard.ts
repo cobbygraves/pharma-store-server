@@ -2,12 +2,12 @@ import {
   CanActivate,
   ExecutionContext,
   Injectable,
-  ForbiddenException,
 } from '@nestjs/common';
 import { SubscriptionService } from '../../subscription/subscription.service';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Employee } from '../../employee/schemas/employee.schema';
+import { SubscriptionExpiredException } from '../exceptions/subscription-expired.exception';
 
 @Injectable()
 export class EmployerSubscriptionGuard implements CanActivate {
@@ -25,7 +25,7 @@ export class EmployerSubscriptionGuard implements CanActivate {
 
     const hasAccess = await this.subscriptionService.checkAccess(employee.employerId);
     if (!hasAccess) {
-      throw new ForbiddenException(
+      throw new SubscriptionExpiredException(
         'Service unavailable. Your employer subscription has expired.',
       );
     }

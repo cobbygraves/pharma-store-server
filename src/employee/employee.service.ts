@@ -24,6 +24,7 @@ import {
 import axios from 'axios';
 import { ConfigService } from '@nestjs/config';
 import { SubscriptionService } from '../subscription/subscription.service';
+import { SubscriptionExpiredException } from '../authentication/exceptions/subscription-expired.exception';
 
 const VALID_TEST_OTP = /^\d{6}$/;
 
@@ -92,7 +93,7 @@ export class EmployeeService {
     );
 
     if (!hasAccess) {
-      throw new UnauthorizedException(
+      throw new SubscriptionExpiredException(
         'Service unavailable. Employer subscription has expired.',
       );
     }
