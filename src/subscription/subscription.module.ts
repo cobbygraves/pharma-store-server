@@ -9,10 +9,6 @@ import {
 import { Employer, EmployerSchema } from '../employer/schemas/employer.schema';
 import { AuthModule } from '../authentication/auth/auth.module';
 import { SubscriptionSubscriber } from '../subscribers/subscription.subscribe';
-import {
-  ExpoToken,
-  ExpoTokenSchema,
-} from '../notification/schemas/expo-token.schema';
 import { NotificationModule } from '../notification/notification.module';
 
 @Module({
@@ -20,7 +16,6 @@ import { NotificationModule } from '../notification/notification.module';
     MongooseModule.forFeature([
       { name: Subscription.name, schema: SubscriptionSchema },
       { name: Employer.name, schema: EmployerSchema },
-      { name: ExpoToken.name, schema: ExpoTokenSchema },
     ]),
     AuthModule,
     NotificationModule,
