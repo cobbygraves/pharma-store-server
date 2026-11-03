@@ -36,3 +36,8 @@ export class UpsertExpoTokenDto {
   @IsString()
   token: string = '';
 }
+
+export class RemoveExpoTokenDto {
+  @IsString()
+  token: string = '';
+}

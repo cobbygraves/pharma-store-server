@@ -450,11 +450,7 @@ export class SaleService {
         title,
         message,
       });
-      await this.notificationService.sendPush(
-        [shop.employerId],
-        title,
-        message,
-      );
+      await this.notificationService.sendPushToShops([shop.id], title, message);
     } catch (error) {
       console.error('Could not notify about flagged offline sales:', error);
     }

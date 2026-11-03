@@ -36,8 +36,9 @@ export class ProductExpirySubscriber {
 
   /**
    * One in-app notification per shop listing its due batches, most urgent
-   * first, and one push per employer on a premium plan. In-app notifications
-   * are created for every employer, so no alert is lost.
+   * first, for the employer, and one push per shop to the employees selling
+   * there when the employer is on a premium plan. In-app notifications are
+   * created for every employer, so no alert is lost.
    */
   @OnEvent('product:expiry')
   async handleExpiryEvent(payload: ExpiryAlert[]) {
@@ -86,14 +87,18 @@ export class ProductExpirySubscriber {
         };
       });
 
-      const anyExpired = payload.some((a) => a.tier === 'EXPIRED');
       await Promise.all([
         ...notifications.map((n) => this.notificationService.create(n)),
-        this.notificationService.sendPush(
-          payload.map((a) => a.employerId),
-          anyExpired ? 'Expired Stock Alert' : 'Expiring Stock Alert',
-          'Some of your stock is expiring or has expired. Check your notifications for the batches.',
-        ),
+        ...[...byShop].map(([shopId, alerts]) => {
+          const anyExpired = alerts.some((a) => a.tier === 'EXPIRED');
+          return this.notificationService.sendPushToShops(
+            [shopId],
+            anyExpired ? 'Expired Stock Alert' : 'Expiring Stock Alert',
+            anyExpired
+              ? `Some stock in ${shopNames.get(shopId) ?? 'your shop'} has expired and can no longer be sold. Check the Stock screen.`
+              : `Some stock in ${shopNames.get(shopId) ?? 'your shop'} expires soon, so sell it first. Check the Stock screen.`,
+          );
+        }),
       ]);
 
       console.log(

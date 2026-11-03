@@ -11,6 +11,7 @@ import {
   Subscription,
   SubscriptionSchema,
 } from '../subscription/schemas/subscription.schema';
+import { Employee, EmployeeSchema } from '../employee/schemas/employee.schema';
 import { AuthModule } from '../authentication/auth/auth.module';
 
 @Module({
@@ -18,8 +19,9 @@ import { AuthModule } from '../authentication/auth/auth.module';
     MongooseModule.forFeature([
       { name: Notification.name, schema: NotificationSchema },
       { name: ExpoToken.name, schema: ExpoTokenSchema },
-      // Push notifications only go to employers on a premium plan
+      // Push notifications go to the employees of employers on a premium plan
       { name: Subscription.name, schema: SubscriptionSchema },
+      { name: Employee.name, schema: EmployeeSchema },
     ]),
     AuthModule,
   ],
