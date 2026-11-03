@@ -22,7 +22,7 @@ export class TransactionSubscriber {
       });
       if (!employerData) return;
 
-      await this.notificationService.sendPush(
+      await this.notificationService.sendPushToEmployers(
         [employer.employerId],
         'New Transaction',
         `Hello ${employerData.username}, you have a new transaction`,
